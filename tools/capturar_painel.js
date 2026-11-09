@@ -88,12 +88,18 @@ const SENHA = process.argv[5] || 'pousada12345';
   await pg.click('#gaveta-form button[type=submit]');
   await pg.waitForSelector('#ok:not([hidden])', { timeout: 10000 });
   await pg.waitForTimeout(600);
+  await pg.fill('#busca-produto', 'Manteiga sem sal');
+  await pg.waitForTimeout(400);
   const achou = await pg.locator('#tabela-produtos td', { hasText: 'Manteiga sem sal' }).count();
   if (achou === 0) throw new Error('O produto novo nao apareceu na tabela');
   console.log('   produto criado e listado');
 
   console.log('4. Unidade travada em produto com estoque');
-  await pg.locator('#tabela-produtos tr', { hasText: 'Arroz' }).locator('button').click();
+  // Busca pelo código, que é único: o nome "Arroz" também casa com
+  // "Arroz arboreo para risoto" e o clique ficaria ambíguo.
+  await pg.fill('#busca-produto', '000004');
+  await pg.waitForTimeout(400);
+  await pg.locator('#tabela-produtos tbody tr').first().locator('button').click();
   await pg.waitForSelector('#gaveta:not([hidden])');
   const travada = await pg.locator('#c_unidade_sigla').isDisabled();
   if (!travada) throw new Error('A unidade deveria estar travada num produto com estoque');

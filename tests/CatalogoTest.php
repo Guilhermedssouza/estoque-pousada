@@ -133,7 +133,7 @@ final class CatalogoTest extends TestCase
     public function testItensDeLimpezaDoPdfEntraramSemValidade(): void
     {
         $st = self::$pdo->query(
-            "SELECT p.codigo, p.controla_validade FROM produto p
+            "SELECT p.codigo, p.nome, p.controla_validade FROM produto p
                JOIN categoria c ON c.id = p.categoria_id
               WHERE c.nome = 'LIMPEZA' ORDER BY p.codigo"
         );
@@ -143,6 +143,36 @@ final class CatalogoTest extends TestCase
             ['000112', '000223', '000225', '000234', '000240', '000249'],
             array_column($linhas, 'codigo')
         );
+
+        // O CLAUDE.md cita sabão e detergente como exemplo de produto que não
+        // pede data. Obrigar data num sabão em pedra só gera data inventada.
+        foreach ($linhas as $l) {
+            $this->assertSame(
+                '0',
+                (string) $l['controla_validade'],
+                $l['nome'] . ' (limpeza) não deveria pedir data de vencimento'
+            );
+        }
+    }
+
+    public function testSaoDezoitoProdutosSemValidadeENenhumAlimentoPerecivel(): void
+    {
+        $st = self::$pdo->query(
+            'SELECT p.nome FROM produto p WHERE p.controla_validade = 0 ORDER BY p.nome'
+        );
+        $nomes = array_column($st->fetchAll(), 'nome');
+        $this->assertCount(18, $nomes, 'Mudou a lista de produtos sem validade: confira docs/conferencia-catalogo.md');
+
+        // Nada de laticínio, carne ou peixe entrando como "não vence".
+        foreach (['leite', 'queijo', 'iogurte', 'carne', 'frango', 'peixe', 'salmao', 'presunto'] as $perecivel) {
+            foreach ($nomes as $nome) {
+                $this->assertStringNotContainsStringIgnoringCase(
+                    $perecivel,
+                    $nome,
+                    'Perecível marcado como sem validade: ' . $nome
+                );
+            }
+        }
     }
 
     public function testNenhumProdutoNasceComEstoqueMinimo(): void

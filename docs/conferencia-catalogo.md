@@ -10,7 +10,7 @@ Gerado por `tools/gerar_sql_catalogo.py`. O SQL correspondente é `migrations/00
 | DISPENSA | 91 |
 | GELADEIRA / FREEZER | 98 |
 | LIMPEZA | 6 |
-| Sem controle de validade | 12 |
+| Sem controle de validade | 18 |
 
 Nenhum estoque foi importado. Nenhum estoque mínimo foi definido.
 
@@ -93,15 +93,19 @@ abertos pela metade, e você precisa decidir como contar um frasco aberto.
 | 000342 | Tempero alecrim | POTE | 1/2 pote |
 | 000000 | Torresmo | PORÇÃO | 9 porções - anotado no rodapé |
 
-## 4. Produtos marcados como SEM validade (12)
+## 4. Produtos marcados como SEM validade (18)
 
 Não pedem data de vencimento na entrada. Se algum estiver errado, corrija no painel.
 
 | Código | Produto |
 |---|---|
+| 000223 | Alcool 1l |
+| 000234 | Bombril |
 | 000247 | Copo para cafe de isopor |
+| 000112 | Detergente |
 | 000244 | Embalagem de aluminio |
 | 000245 | Embalagem de pizza |
+| 000249 | Esponja |
 | 000026 | Filtro cafe 103 |
 | 000238 | Fosforo grande |
 | 000251 | Guardanapo grande |
@@ -110,6 +114,8 @@ Não pedem data de vencimento na entrada. Se algum estiver errado, corrija no pa
 | 000113 | Papel manteiga |
 | 000299 | Papel plastico filme |
 | 000114 | Papel toalha rolo |
+| 000225 | Perfex - pacote c/ 5 unidades |
+| 000240 | Sabao em pedra |
 | 000246 | Sacos embalagens |
 
 ## 5. Código 000000

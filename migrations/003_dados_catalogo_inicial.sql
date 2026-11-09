@@ -250,12 +250,12 @@ SELECT v.codigo, v.nome, c.id, v.unidade, v.valida, NULL, NULL, 1, UTC_TIMESTAMP
     UNION ALL SELECT '000000', 'Torresmo', 'PORÇÃO', 1, 'GELADEIRA / FREEZER'
     UNION ALL SELECT '000111', 'Uva', 'UN', 1, 'GELADEIRA / FREEZER'
     UNION ALL SELECT '000181', 'Vagem', 'BANDEJA', 1, 'GELADEIRA / FREEZER'
-    UNION ALL SELECT '000223', 'Alcool 1l', 'UN', 1, 'LIMPEZA'
-    UNION ALL SELECT '000234', 'Bombril', 'UN', 1, 'LIMPEZA'
-    UNION ALL SELECT '000112', 'Detergente', 'UN', 1, 'LIMPEZA'
-    UNION ALL SELECT '000249', 'Esponja', 'UN', 1, 'LIMPEZA'
-    UNION ALL SELECT '000225', 'Perfex - pacote c/ 5 unidades', 'PCT', 1, 'LIMPEZA'
-    UNION ALL SELECT '000240', 'Sabao em pedra', 'UN', 1, 'LIMPEZA'
+    UNION ALL SELECT '000223', 'Alcool 1l', 'UN', 0, 'LIMPEZA'
+    UNION ALL SELECT '000234', 'Bombril', 'UN', 0, 'LIMPEZA'
+    UNION ALL SELECT '000112', 'Detergente', 'UN', 0, 'LIMPEZA'
+    UNION ALL SELECT '000249', 'Esponja', 'UN', 0, 'LIMPEZA'
+    UNION ALL SELECT '000225', 'Perfex - pacote c/ 5 unidades', 'PCT', 0, 'LIMPEZA'
+    UNION ALL SELECT '000240', 'Sabao em pedra', 'UN', 0, 'LIMPEZA'
   ) v
   JOIN categoria c ON c.nome = v.categoria;
 

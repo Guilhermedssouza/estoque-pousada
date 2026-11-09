@@ -62,7 +62,17 @@ def escapar(s):
     return s.replace("\\", "\\\\").replace("'", "''")
 
 
-def controla_validade(nome):
+def controla_validade(nome, categoria=""):
+    """
+    0 = não pede data de vencimento na entrada.
+
+    Toda a categoria LIMPEZA entra como sem validade: o CLAUDE.md cita sabão
+    e detergente como exemplo disso. Produto de limpeza tem validade impressa,
+    mas é de anos, e obrigar o funcionário a digitar a data de um sabão em
+    pedra só gera data inventada.
+    """
+    if categoria.strip().upper() == "LIMPEZA":
+        return 0
     n = sem_acento(nome)
     return 0 if any(k in n for k in SEM_VALIDADE) else 1
 
@@ -150,12 +160,12 @@ for inicio in range(0, len(produtos), TAMANHO_BLOCO):
         if i == 0:
             partes.append(
                 "    SELECT '%s' AS codigo, '%s' AS nome, '%s' AS unidade, %d AS valida, '%s' AS categoria"
-                % (p["codigo"], escapar(p["nome"]), escapar(p["unidade"]), controla_validade(p["nome"]), escapar(p["categoria"]))
+                % (p["codigo"], escapar(p["nome"]), escapar(p["unidade"]), controla_validade(p["nome"], p["categoria"]), escapar(p["categoria"]))
             )
         else:
             partes.append(
                 "    UNION ALL SELECT '%s', '%s', '%s', %d, '%s'"
-                % (p["codigo"], escapar(p["nome"]), escapar(p["unidade"]), controla_validade(p["nome"]), escapar(p["categoria"]))
+                % (p["codigo"], escapar(p["nome"]), escapar(p["unidade"]), controla_validade(p["nome"], p["categoria"]), escapar(p["categoria"]))
             )
     sql.append("\n".join(partes))
     sql.append("  ) v")
@@ -179,7 +189,7 @@ with open(SAIDA_SQL, "w", encoding="utf-8") as f:
 por_codigo = {p["codigo"]: p for p in produtos}
 conferir_unidade = [p for p in produtos if p["nome"] in PRECISA_CONFERIR_UNIDADE]
 duvidas = [p for p in produtos if p["obs"] and FRACAO.search(sem_acento(p["obs"]))]
-sem_val = [p for p in produtos if not controla_validade(p["nome"])]
+sem_val = [p for p in produtos if not controla_validade(p["nome"], p["categoria"])]
 
 rel = []
 rel.append("# Conferência do catálogo importado")

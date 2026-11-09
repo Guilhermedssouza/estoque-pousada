@@ -91,7 +91,9 @@ const SAIDA = process.argv[3] || '/tmp/telas';
   console.log('5. Entrada com data de vencimento');
   await pg.click('#btn-novo');
   await visivel('#tela-produto');
-  await pg.fill('#busca', 'queijo');
+  // Bacalhau desfiado é KG: é onde a vírgula faz sentido. Os queijos do
+  // catálogo real são todos UN, e o teclado deles não tem vírgula.
+  await pg.fill('#busca', 'bacalhau');
   await pg.waitForTimeout(700);
   await pg.locator('#lista-produtos button').first().click();
   await visivel('#tela-acao');
@@ -117,7 +119,7 @@ const SAIDA = process.argv[3] || '/tmp/telas';
   console.log('6. Erro: saída maior que o saldo');
   await pg.click('#btn-novo');
   await visivel('#tela-produto');
-  await pg.fill('#busca', 'cafe');
+  await pg.fill('#busca', 'Cafe');
   await pg.waitForTimeout(700);
   await pg.locator('#lista-produtos button').first().click();
   await visivel('#tela-acao');
