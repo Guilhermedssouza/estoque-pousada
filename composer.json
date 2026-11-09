@@ -6,9 +6,14 @@
         "phpunit/phpunit": "^9.6"
     },
     "autoload-dev": {
-        "classmap": ["tests/"]
+        "classmap": [
+            "tests/"
+        ]
     },
     "config": {
         "sort-packages": true
+    },
+    "require": {
+        "php": ">=8.3"
     }
 }
