@@ -59,7 +59,9 @@ Sou Guilherme (marca IntelligentFlow). Estou construindo o controle de estoque d
 - Se conseguir rodar um navegador headless, teste a tela do funcionário em viewport de celular (360x640) e me mostre capturas. Se não conseguir, me diga.
 - Commit ao fim de cada etapa e antes de qualquer mudança grande. Trabalhe em etapas pequenas, porque meu crédito na nuvem é limitado.
 - Deploy é manual. Ao fim, gerar DEPLOY.md com o passo a passo exato (ordem dos SQLs, arquivos a copiar, permissões, cron de backup).
-- Versão PHP/MySQL do meu cPanel: [PREENCHER]
+- Versão PHP/MySQL do meu cPanel:
+  - **PHP: 8.3 ou mais novo.** O dono informou que mantém a versão mais recente. A estável atual é a 8.5 (php.net, nov/2026). O código evita recursos exclusivos de 8.4 e 8.5, porque a VM de desenvolvimento só tem 8.3 e não dá para testar neles. **Conferir no cPanel, em "Selecionar versão do PHP", que o domínio está mesmo em 8.3+**: 8.2 perde o suporte de segurança em 31/12/2026 e o código não roda nela.
+  - **MySQL/MariaDB: ainda desconhecido.** Não bloqueia nada: todo o SQL é escrito para o piso MySQL 5.7 / MariaDB 10.3, sem CHECK, sem função de janela e sem privilégio SUPER. A versão aparece na tela inicial do phpMyAdmin e no passo 0 de `sql/teste_trigger_hostgator.sql`.
 
 ## Restrições técnicas
 - PHP + MySQL/MariaDB, sem Node nem dependência que exija SSH no servidor.
