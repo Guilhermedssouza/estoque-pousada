@@ -1,0 +1,190 @@
+codigo,nome,unidade,categoria,observacao
+000001,Acucar,KG,DISPENSA,2 kg
+000002,Acucar de confeiteiro ou glacucar,KG,DISPENSA,3 kg + 1
+000304,Adocante,UN,DISPENSA,
+000003,Alcaparras,UN,DISPENSA,
+000004,Arroz,KG,DISPENSA,10 kg
+000319,Arroz arboreo para risoto,UN,DISPENSA,
+000005,Azeite cozinha,UN,DISPENSA,
+000279,Azeite verde restaurante,UN,DISPENSA,
+000006,Azeitona preta,UN,DISPENSA,
+000007,Azeitona verde,UN,DISPENSA,
+000008,Batata palha,PC,DISPENSA,2 pc
+000195,Biscoito cream cracker,PC,DISPENSA,2 pc
+000193,Biscoito doce,UN,DISPENSA,4 uni
+000009,Biscoito waffle,PC,DISPENSA,4 pc
+000010,Cafe,KG,DISPENSA,2 kg
+000237,Calda de chocolate,UN,DISPENSA,aberto
+000153,Caldo kinor de carne,CX,DISPENSA,2 cx
+000297,Caldo knnor frango,CX,DISPENSA,1 cx
+000152,Cereja em calda,UN,DISPENSA,
+000328,Cerveja preta,UN,DISPENSA,
+000012,Champignon balde,UN,DISPENSA,1 balde
+000196,Chas,UN,DISPENSA,
+000014,Chocolate barra ao leite nestle,UN,DISPENSA,meio
+000015,Chocolate barra branco,UN,DISPENSA,meio
+000013,Chocolate barra nestle amargo 1kg,UN,DISPENSA,meio
+000016,Chocolate em po,UN,DISPENSA,1 e meio
+000247,Copo para cafe de isopor,PC,DISPENSA,3 pc
+000018,Creme confeiteiro,UN,DISPENSA,2 e meio
+000019,Creme de cebola,UN,DISPENSA,
+000020,Creme de leite,UN,DISPENSA,34 caixinhas
+000244,Embalagem de aluminio,UN,DISPENSA,15 un
+000245,Embalagem de pizza,UN,DISPENSA,15 un
+000021,Ervilha lata,UN,DISPENSA,5 latas
+000327,Ervilha pacote,KG,DISPENSA,8 kg
+000022,Farinha de trigo,KG,DISPENSA,4 kg
+000023,Farinha mandioca,KG,DISPENSA,1 kg
+000024,Feijao,KG,DISPENSA,2 kg
+000273,Fermento biologico,UN,DISPENSA,4 saquinhos
+000329,Fermento royal,UN,DISPENSA,
+000330,Fettutine despensa,PCT,DISPENSA,2 pacotes
+000026,Filtro cafe 103,CX,DISPENSA,4 cx
+000238,Fosforo grande,CX,DISPENSA,4 cx
+000027,Fuba,KG,DISPENSA,2 kg
+000159,Funghi seco,PC,DISPENSA,3 pc
+000053,Geleia amora,UN,DISPENSA,
+000030,Geleia de damasco,UN,DISPENSA,1 pote de 1L
+000331,Geleia de pimenta,UN,DISPENSA,1 pote de 1L
+000029,Geleia morango,UN,DISPENSA,
+000226,"Gordura vegetal lata 14,5kg",UN,DISPENSA,meio balde
+000251,Guardanapo grande,PC,DISPENSA,18 pc
+000233,Guardanapo pequeno,PC,DISPENSA,14 pc
+000032,Ketchup,UN,DISPENSA,3 vidros
+000332,Lasanha,PC,DISPENSA,5 pc
+000033,Leite,CX,DISPENSA,7 cx
+000034,Leite condensado,CX,DISPENSA,1 cx
+000242,Licor de cassis,UN,DISPENSA,
+000154,Macarrao funcionario,UN,DISPENSA,1 e meio
+000036,Maionese,UN,DISPENSA,3 vidros
+000035,Maisena,UN,DISPENSA,1 e meio
+000243,Marshmallow para fondue,UN,DISPENSA,
+000037,Massa lasanha,PC,DISPENSA,5 pc
+000298,Mel,UN,DISPENSA,1 pote e meio
+000038,Milho,UN,DISPENSA,2 latas
+000340,Molho demiglace,UN,DISPENSA,1 pronto
+000039,Molho shoyo,UN,DISPENSA,
+000040,Molho tomate pomarola,UN,DISPENSA,
+000041,Mostarda amarela,UN,DISPENSA,
+000042,Mostarda escura (v validade),UN,DISPENSA,verificar validade
+000043,Oleo,UN,DISPENSA,
+000044,Palmito,UN,DISPENSA,1 vidro
+000239,Papel aluminio,UN,DISPENSA,
+000113,Papel manteiga,UN,DISPENSA,
+000299,Papel plastico filme,UN,DISPENSA,
+000114,Papel toalha rolo,UN,DISPENSA,3 com 2
+000291,Passas,UN,DISPENSA,
+000246,Sacos embalagens,UN,DISPENSA,
+000048,Sal,UN,DISPENSA,
+000049,Spaghetti,UN,DISPENSA,
+000197,Suco concentrado,UN,DISPENSA,
+000198,Suco concentrado maracuja,UN,DISPENSA,
+000334,Tempero acafrao,UN,DISPENSA,
+000333,Tempero canela,UN,DISPENSA,
+000338,Tempero ervas finas,UN,DISPENSA,
+000157,Tempero noz moscada,UN,DISPENSA,
+000241,Tempero oregano,UN,DISPENSA,
+000339,Tempero paprica defumada,UN,DISPENSA,
+000158,Tempero pimenta branca,UN,DISPENSA,
+000336,Tempero pimenta do reino,UN,DISPENSA,
+000337,Tempero pimenta verde,UN,DISPENSA,1 balde
+000236,Torradas prontas,UN,DISPENSA,2 vidros
+000050,Vinho galliotto tinto suave,UN,DISPENSA,
+000089,Abacaxi,UN,GELADEIRA / FREEZER,
+000090,Alface,UN,GELADEIRA / FREEZER,
+000091,Alho,UN,GELADEIRA / FREEZER,
+000086,Bacalhau desfiado,KG,GELADEIRA / FREEZER,5 kg
+000288,Bacon,PCT,GELADEIRA / FREEZER,1/2 pct
+000092,Banana,UN,GELADEIRA / FREEZER,
+000178,Batata calabresa,KG,GELADEIRA / FREEZER,2 kg
+000252,Batata congelado 150g,UN,GELADEIRA / FREEZER,38 unid + 2 pcts kg
+000179,Batata doce,UN,GELADEIRA / FREEZER,
+000093,Batata inglesa,KG,GELADEIRA / FREEZER,2 kg
+000176,Batata rostie,UN,GELADEIRA / FREEZER,4 unid
+000280,Batata saute,UN,GELADEIRA / FREEZER,
+000056,Bolinho de bacalhau,PORÇÃO,GELADEIRA / FREEZER,5 porções
+000306,Brocolis congelado,PORÇÃO,GELADEIRA / FREEZER,10 porções
+000160,Brownie,UN,GELADEIRA / FREEZER,
+000058,Camarao 100g,UN,GELADEIRA / FREEZER,
+000059,Camarao 150g,UN,GELADEIRA / FREEZER,
+000082,Carne moida,G,GELADEIRA / FREEZER,600g
+000228,Carne moida patinho congelado 1kg,KG,GELADEIRA / FREEZER,
+000095,Cebola,UN,GELADEIRA / FREEZER,
+000096,Cenoura,UN,GELADEIRA / FREEZER,
+000177,Chuchu,UN,GELADEIRA / FREEZER,
+000097,Couve,UN,GELADEIRA / FREEZER,
+000060,Croquete,UN,GELADEIRA / FREEZER,
+000061,Disco de pizza,UN,GELADEIRA / FREEZER,
+000054,Fettutine 200g,UN,GELADEIRA / FREEZER,
+000063,Filezinho 150g,UN,GELADEIRA / FREEZER,
+000064,Filezinho 200g,UN,GELADEIRA / FREEZER,
+000065,Fondue queijo,UN,GELADEIRA / FREEZER,
+000066,Frango embalado,PCT,GELADEIRA / FREEZER,4 pcts
+000156,Funghi pronto,UN,GELADEIRA / FREEZER,3+1
+000307,Geleia de abacaxi,UN,GELADEIRA / FREEZER,
+000309,Geleia de jambo,UN,GELADEIRA / FREEZER,
+000308,Geleia de morango,UN,GELADEIRA / FREEZER,
+000083,Inhoque,UN,GELADEIRA / FREEZER,
+000310,Iogurte,UN,GELADEIRA / FREEZER,
+000100,Kiwi,UN,GELADEIRA / FREEZER,
+000101,Laranja,UN,GELADEIRA / FREEZER,
+000102,Limao,UN,GELADEIRA / FREEZER,
+000326,Limao siciliano,UN,GELADEIRA / FREEZER,
+000292,Linguado 250g,UN,GELADEIRA / FREEZER,
+000230,Linguiça calabresa,KG,GELADEIRA / FREEZER,2 kg
+000088,Linguica mista,PORÇÃO,GELADEIRA / FREEZER,6 porções
+000103,Maca,UN,GELADEIRA / FREEZER,
+000313,Maionese caseira,UN,GELADEIRA / FREEZER,
+000104,Mamao,UN,GELADEIRA / FREEZER,
+000068,Manteiguinha cafe da manha,UN,GELADEIRA / FREEZER,
+000276,Medalhao 200g,UN,GELADEIRA / FREEZER,
+000105,Melao,UN,GELADEIRA / FREEZER,
+000062,Mignon 200g,UN,GELADEIRA / FREEZER,
+000312,Molho alho fresco,UN,GELADEIRA / FREEZER,
+000317,Molho ervas,UN,GELADEIRA / FREEZER,
+000316,Molho laranja,UN,GELADEIRA / FREEZER,
+000315,Molho madeira fresco,UN,GELADEIRA / FREEZER,
+000314,Molho ragu de carne,PORÇÃO,GELADEIRA / FREEZER,4 porções
+000311,Molho tomate fresco,PORÇÃO,GELADEIRA / FREEZER,5 porções
+000106,Morango,UN,GELADEIRA / FREEZER,
+000069,Mousse,UN,GELADEIRA / FREEZER,
+000107,Ovos,UN,GELADEIRA / FREEZER,
+000202,Paes caseiros doces,UN,GELADEIRA / FREEZER,
+000203,Paes caseiros salgados,UN,GELADEIRA / FREEZER,
+000046,Pao de forma comum,UN,GELADEIRA / FREEZER,1/2
+000045,Pao de forma integral,UN,GELADEIRA / FREEZER,
+000165,Pao de queijo 1kg,PCT,GELADEIRA / FREEZER,2 pcts
+000294,Pao de queijo 400g,UN,GELADEIRA / FREEZER,
+000302,Pastel massa,UN,GELADEIRA / FREEZER,
+000166,Penne 200g,UN,GELADEIRA / FREEZER,
+000108,Pimentao,UN,GELADEIRA / FREEZER,
+000323,Polpa abacate,UN,GELADEIRA / FREEZER,
+000320,Polpa abacaxi,UN,GELADEIRA / FREEZER,
+000325,Polpa banana,UN,GELADEIRA / FREEZER,
+000324,Polpa mamao,UN,GELADEIRA / FREEZER,
+000322,Polpa melao,UN,GELADEIRA / FREEZER,
+000321,Polpa morango,UN,GELADEIRA / FREEZER,
+000073,Presunto,UN,GELADEIRA / FREEZER,1/2
+000081,Provolone,PEÇA,GELADEIRA / FREEZER,1 peça
+000205,Pudim,UN,GELADEIRA / FREEZER,
+000074,Qualy,UN,GELADEIRA / FREEZER,
+000011,Queijo catupiry,UN,GELADEIRA / FREEZER,1 unid
+000075,Queijo minas,UN,GELADEIRA / FREEZER,
+000162,Queijo mussarela 1/2,UN,GELADEIRA / FREEZER,
+000318,Queijo mussarela de bufala,UN,GELADEIRA / FREEZER,
+000077,Queijo parmesao,PEÇA,GELADEIRA / FREEZER,1 peça
+000277,Queijo prato 200g para fondue,UN,GELADEIRA / FREEZER,
+000163,Ricota,UN,GELADEIRA / FREEZER,
+000164,Salame,PCT,GELADEIRA / FREEZER,1 pct
+000079,Salmao,UN,GELADEIRA / FREEZER,
+000272,Salsicha,UN,GELADEIRA / FREEZER,
+000109,Salsinha,UN,GELADEIRA / FREEZER,
+000080,Sorvete,UN,GELADEIRA / FREEZER,
+000167,Spaghetti 200g,UN,GELADEIRA / FREEZER,
+000342,Tempero alecrim,POTE,GELADEIRA / FREEZER,1/2 pote
+000341,Tempero manjericao,UN,GELADEIRA / FREEZER,
+000071,Tilapia,UN,GELADEIRA / FREEZER,
+000110,Tomate,UN,GELADEIRA / FREEZER,
+000000,Torresmo,PORÇÃO,GELADEIRA / FREEZER,9 porções - anotado no rodapé
+000111,Uva,UN,GELADEIRA / FREEZER,
+000181,Vagem,BANDEJA,GELADEIRA / FREEZER,1 bandeja

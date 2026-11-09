@@ -27,9 +27,8 @@
 
 ### Pendências (bloqueiam ou condicionam a etapa 2)
 - Versão do MySQL/MariaDB do cPanel (aparece na tela inicial do phpMyAdmin). Não bloqueia: o esquema usa o piso conservador.
-- Geladeira/freezer/dispensa/limpeza: locais físicos separados ou só categorias? Se forem locais, falta `local_id` (mexe no PEPS e no saldo).
-- CLAUDE.md e dados/ (planilha + 3 PDFs) não estavam no ambiente. Nada foi lido deles.
-- Resultado do teste do trigger na HostGator (`sql/teste_trigger_hostgator.sql`). Define se a migração 002 existe.
+- CLAUDE.md não foi encontrado (a pasta conectada só tinha a planilha e os 3 PDFs). As regras vêm do texto do Project.
+- Resultado do teste do trigger na HostGator (não bloqueia a etapa 2, mas precisa vir antes da etapa 3) (`sql/teste_trigger_hostgator.sql`). Define se a migração 002 existe.
 - Data de virada e quem faz a contagem física.
 
 ### Ambiente de desenvolvimento
@@ -40,3 +39,30 @@
 
 ### Próximo passo
 Aprovação desta etapa + respostas às pendências. Depois: etapa 2 (limpeza e importação).
+
+## Etapa 2 — Limpeza e importação (iniciada em 2026-11-09)
+
+### Aprovado pelo dono em 2026-11-09 ("pode começar")
+- Esquema da etapa 1 aprovado.
+- Lote vale até o fim do dia da validade.
+- Local = categoria (nenhum produto aparece em dois locais na planilha). Sem `local_id`.
+- PHP 8.3 ou mais novo (ver etapa 1).
+
+### Achados nos arquivos
+- Planilha: 189 produtos, códigos únicos de 6 dígitos (texto). Só 2 categorias: GELADEIRA / FREEZER (98) e DISPENSA (91).
+- Abas "Registro de Movimentações" e "Limpeza" estão vazias. Nenhum estoque mínimo preenchido (todos 0). Nenhum código de barras.
+- LIMPEZA: 6 produtos só existem no PDF (000223, 000234, 000112, 000249, 000225, 000240), fora do catálogo.
+- PDFs são imagens digitalizadas. A transcrição da planilha bate com a letra à mão na página conferida (Dispensa p.1). Só essa página foi conferida visualmente.
+- 144 UN: onde o PDF tinha só o número, a planilha assumiu UN. Não é evidência de que seja UN.
+- Possíveis duplicados: 000332 Lasanha / 000037 Massa lasanha. 000308 Geleia de morango / 000029 Geleia morango.
+- Código 000000 (Torresmo, "anotado no rodapé") é suspeito.
+- 20 produtos com anotação livre fracionada (meio, 1/2, +, aberto). UN só aceita inteiro: falta regra para frasco aberto.
+- Hortifrúti (21 itens) não tem data de validade impressa. Forçar data na entrada vai gerar datas inventadas. Dono decide: data estimada ou sem controle.
+
+### Entregue até agora
+- `tools/gerar_revisao_catalogo.py` + planilha `Revisao_Catalogo_Pousada.xlsx` (não versionada, é a que o dono preenche).
+- `dados/catalogo_bruto.csv`: catálogo cru extraído da planilha (somente leitura, referência).
+- Estoques da planilha NÃO serão importados. A contagem física da virada refaz tudo.
+
+### Próximo passo
+Dono devolve a planilha de revisão preenchida. Depois: script único de importação (categorias + produtos) e folha de contagem da virada.
