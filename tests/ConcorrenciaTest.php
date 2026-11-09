@@ -31,6 +31,7 @@ final class ConcorrenciaTest extends TestCase
     private PDO $conB;
     private int $produtoId;
     private int $funcionarioId;
+    private static int $sequencia = 0;
 
     public static function setUpBeforeClass(): void
     {
@@ -47,7 +48,10 @@ final class ConcorrenciaTest extends TestCase
             $sql = preg_replace('/^\s*--.*$/m', '', (string) file_get_contents($arquivo));
             foreach (preg_split('/;\s*(?:\r?\n|$)/', (string) $sql) as $comando) {
                 if (trim($comando) !== '') {
-                    $pdo->exec(trim($comando));
+                    $st = $pdo->query(trim($comando));
+                    if ($st !== false) {
+                        $st->closeCursor();
+                    }
                 }
             }
         }
@@ -65,6 +69,7 @@ final class ConcorrenciaTest extends TestCase
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => true,
         ]);
         return $pdo;
     }
@@ -76,24 +81,32 @@ final class ConcorrenciaTest extends TestCase
         // B desiste de esperar em 2 segundos, para o teste não ficar pendurado.
         $this->conB->exec('SET SESSION innodb_lock_wait_timeout = 2');
 
-        // Dados commitados, visíveis às duas conexões.
+        // Dados COMMITADOS, visíveis às duas conexões.
+        //
+        // Não dá para limpar com DELETE: a migração 004 põe um trigger que
+        // bloqueia DELETE em `movimentacao`, e é exatamente isso que queremos.
+        // Então cada teste cria produto e funcionário próprios, com código
+        // novo, e mede o saldo só desse produto.
         $semeador = self::abrir(self::BANCO);
-        $semeador->exec("DELETE FROM movimentacao");
-        $semeador->exec("DELETE FROM lote");
-        $semeador->exec("DELETE FROM produto");
-        $semeador->exec("DELETE FROM funcionario");
-        $semeador->exec("DELETE FROM categoria");
+        $seq = ++self::$sequencia;
 
-        $semeador->exec("INSERT INTO categoria (nome) VALUES ('Teste')");
-        $categoriaId = (int) $semeador->lastInsertId();
+        $semeador->exec("INSERT IGNORE INTO categoria (nome) VALUES ('Teste')");
+        $categoriaId = (int) $semeador->query("SELECT id FROM categoria WHERE nome = 'Teste'")->fetchColumn();
 
-        $semeador->exec("INSERT INTO funcionario (nome, pin_hash, criado_em) VALUES ('Maria', 'x', '" . self::AGORA . "')");
+        $st = $semeador->prepare('INSERT INTO funcionario (nome, pin_hash, criado_em) VALUES (:n, :h, :t)');
+        $st->execute([':n' => 'Maria ' . $seq, ':h' => 'x', ':t' => self::AGORA]);
         $this->funcionarioId = (int) $semeador->lastInsertId();
 
         $st = $semeador->prepare(
             'INSERT INTO produto (codigo, nome, categoria_id, unidade_sigla, criado_em) VALUES (:c, :n, :cat, :u, :t)'
         );
-        $st->execute([':c' => '000900', ':n' => 'Queijo', ':cat' => $categoriaId, ':u' => 'UN', ':t' => self::AGORA]);
+        $st->execute([
+            ':c' => sprintf('99%04d', $seq),
+            ':n' => 'Queijo ' . $seq,
+            ':cat' => $categoriaId,
+            ':u' => 'UN',
+            ':t' => self::AGORA,
+        ]);
         $this->produtoId = (int) $semeador->lastInsertId();
 
         $repo = new Repositorio($semeador);
@@ -119,8 +132,12 @@ final class ConcorrenciaTest extends TestCase
 
     public function testDuasSaidasSimultaneasNaoDeixamOEstoqueNegativo(): void
     {
-        $saldo = static fn(PDO $p): float
-            => (float) $p->query('SELECT COALESCE(SUM(quantidade),0) FROM movimentacao')->fetchColumn();
+        $produtoId = $this->produtoId;
+        $saldo = static function (PDO $p) use ($produtoId): float {
+            $st = $p->prepare('SELECT COALESCE(SUM(quantidade),0) FROM movimentacao WHERE produto_id = :p');
+            $st->execute([':p' => $produtoId]);
+            return (float) $st->fetchColumn();
+        };
 
         $this->assertSame(10.0, $saldo($this->conA), 'Começa com 10');
 
@@ -163,8 +180,9 @@ final class ConcorrenciaTest extends TestCase
             $this->assertStringContainsString('2 UN', $e->getMessage());
         }
 
-        $saldo = (float) $this->conB->query('SELECT COALESCE(SUM(quantidade),0) FROM movimentacao')->fetchColumn();
-        $this->assertSame(2.0, $saldo);
+        $st = $this->conB->prepare('SELECT COALESCE(SUM(quantidade),0) FROM movimentacao WHERE produto_id = :p');
+        $st->execute([':p' => $this->produtoId]);
+        $this->assertSame(2.0, (float) $st->fetchColumn());
     }
 
     private function chave(): string

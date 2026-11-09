@@ -35,7 +35,11 @@ abstract class BaseDeTeste extends TestCase
         $dsn  = getenv('TEST_DB_DSN') ?: 'mysql:unix_socket=/run/mysqld/mysqld.sock;charset=utf8mb4';
         $user = getenv('TEST_DB_USER') ?: 'root';
         $pass = getenv('TEST_DB_PASS') ?: '';
-        $opts = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC];
+        $opts = [
+            PDO::ATTR_ERRMODE                  => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE       => PDO::FETCH_ASSOC,
+            PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => true,
+        ];
 
         $admin = new PDO($dsn, $user, $pass, $opts);
         $admin->exec('DROP DATABASE IF EXISTS estoque_test');
@@ -50,16 +54,34 @@ abstract class BaseDeTeste extends TestCase
         self::$preparado = true;
     }
 
+    /**
+     * Aplica só as migrações de ESQUEMA.
+     *
+     * Arquivos com `_dados_` no nome carregam o catálogo real da pousada
+     * (195 produtos, códigos 000000 em diante). Se entrassem aqui, os testes
+     * esbarrariam nesses códigos e passariam a depender de dado de produção.
+     * O catálogo tem teste próprio, em CatalogoTest, com banco só dele.
+     */
     protected static function aplicarMigracoes(): void
     {
-        $arquivos = glob(__DIR__ . '/../migrations/*.sql');
+        $arquivos = array_values(array_filter(
+            glob(__DIR__ . '/../migrations/*.sql') ?: [],
+            static fn(string $a): bool => !str_contains(basename($a), '_dados_')
+        ));
         sort($arquivos);
         foreach ($arquivos as $arquivo) {
             $sql = preg_replace('/^\s*--.*$/m', '', (string) file_get_contents($arquivo));
             foreach (preg_split('/;\s*(?:\r?\n|$)/', (string) $sql) as $comando) {
                 $comando = trim($comando);
-                if ($comando !== '') {
-                    self::$pdo->exec($comando);
+                if ($comando === '') {
+                    continue;
+                }
+                // query() em vez de exec(): as migrações terminam com consultas
+                // de conferência (SELECT, SHOW TRIGGERS) que devolvem linhas, e
+                // um resultado não consumido trava o comando seguinte.
+                $st = self::$pdo->query($comando);
+                if ($st !== false) {
+                    $st->closeCursor();
                 }
             }
         }
