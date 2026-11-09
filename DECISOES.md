@@ -66,3 +66,44 @@ Aprovação desta etapa + respostas às pendências. Depois: etapa 2 (limpeza e 
 
 ### Próximo passo
 Dono devolve a planilha de revisão preenchida. Depois: script único de importação (categorias + produtos) e folha de contagem da virada.
+
+## Etapa 3 — API PHP + tela do funcionário (2026-11-09)
+
+### Entregue
+- `migrations/002_config_autenticacao.sql` (parâmetros de PIN e validade, idempotente)
+- `src/`: Db, Repositorio, ServicoEstoque (PEPS), ServicoAuth, Http, Relogio, Quantidade, Erros, bootstrap
+- `public/`: index.php, 6 endpoints em `api/`, app.js, style.css, sw.js, manifest, ícones, .htaccess
+- `config.example.php` (o config.php real fica fora do público e fora do Git)
+- `tools/capturar_telas.js`: percorre o fluxo no navegador a 360x640 e confere o resultado
+- **45 testes PHPUnit passando**, incluindo concorrência com duas conexões
+
+### Decisões
+- Quantidade em milésimos inteiros, nunca float: `0,1 + 0,2` em float erra na 3ª casa e isso viraria divergência de saldo.
+- `saldo_depois` mostrado ao funcionário é o DISPONÍVEL (sem lote vencido). O vencido vai em campo separado. Antes somava os dois e prometia estoque que não dá para usar.
+- Chave de idempotência (UUID do celular) vai só na PRIMEIRA linha de uma saída multi-lote. Repetição derruba a transação inteira, sem deixar linha solta.
+- `emTransacao` usa SAVEPOINT quando já há transação aberta, para não derrubar a de fora.
+- Toda saída trava os lotes do produto com `SELECT ... FOR UPDATE` antes de ler o saldo.
+- Sem Composer no servidor: autoloader próprio de 15 linhas. O proxy da nuvem bloqueia o Packagist de qualquer forma.
+- Service worker guarda só a casca. Nunca `/api/`, nunca POST: estoque em cache é estoque errado.
+- Login tenta sozinho ao chegar no 4º dígito do PIN, para economizar um toque.
+- CSP restritiva: sem script nem estilo embutido na página.
+
+### Testes de mutação (prova de que os testes pegam erro)
+Estraguei o código de propósito, uma vez por mutação, em cópia limpa:
+inverter o PEPS, tirar a checagem de saldo, liberar lote vencido, tirar o limite de PIN,
+escrever UPDATE em movimentacao, aceitar validade passada. **Todas foram pegas.**
+Tirar o `FOR UPDATE` NÃO foi pego pelos testes de uma conexão só, e foi por isso que
+`ConcorrenciaTest` existe: dois celulares, duas conexões, saída simultânea.
+
+### Defeitos achados e corrigidos
+- A camada "Aguarde..." tinha `hidden` mas `display:flex` no CSS vencia o `display:none`. Ficava invisível e engolia TODO toque do funcionário. O app seria inutilizável no celular. Achado pelo teste de navegador, não por leitura do código.
+- `saldo_depois` somava lote vencido (ver acima).
+
+### Limites conhecidos
+- O campo nativo de data segue o idioma do CELULAR, não da página. Num aparelho em inglês aparece MM/DD/AAAA. Por isso existe a confirmação grande em dd/mm/aaaa logo abaixo, que sempre mostra o formato brasileiro.
+- Testado em PHP 8.3 e MariaDB 10.11 locais. Não prova a HostGator.
+- Painel admin (etapa 5) ainda não existe: cadastro de produto, funcionário e PIN é por SQL até lá.
+- Trigger de append-only ainda não confirmado na HostGator. Hoje a garantia é a aplicação + o teste que varre o código.
+
+### Próximo passo
+Decidir o painel (ver conversa sobre planilha x painel) e fazer a etapa 2 terminar: a planilha de revisão preenchida.

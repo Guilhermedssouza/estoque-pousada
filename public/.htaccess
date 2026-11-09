@@ -1,0 +1,22 @@
+# Pasta pública do sistema de estoque.
+# O código e as credenciais ficam FORA daqui (ver DEPLOY.md).
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Nada de .php solto a não ser index.php e a pasta api/.
+<FilesMatch "\.(sql|md|json|lock|example\.php)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+</IfModule>

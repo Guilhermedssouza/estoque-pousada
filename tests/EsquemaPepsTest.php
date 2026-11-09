@@ -1,22 +1,17 @@
 <?php
 declare(strict_types=1);
 
-use PHPUnit\Framework\TestCase;
-
 /**
- * Etapa 1: prova, no nível do esquema, que
- *  - o saldo por lote é a soma das movimentações do lote
- *  - o PEPS (primeiro que VENCE, primeiro que sai) escolhe o lote certo
- *  - lote vencido não é candidato a saída normal
- *  - o esquema impede lote de outro produto e movimentação duplicada
- *  - a migração 001 é idempotente
+ * Prova o PEPS no nível do ESQUEMA, com SQL puro, sem passar pelo serviço.
  *
- * As duas consultas abaixo são as consultas canônicas. A etapa 3 (API)
- * deve reutilizá-las, dentro de transação com bloqueio dos lotes do produto.
+ * As duas consultas abaixo são as canônicas do projeto: a mesma lógica que
+ * o Repositorio usa. Se alguém mexer no esquema e quebrar o PEPS, falha aqui
+ * antes de falhar na tela.
+ *
  * "Hoje" é sempre parâmetro (data em America/Sao_Paulo calculada no PHP),
  * nunca CURDATE() do MySQL, porque o fuso do servidor é desconhecido.
  */
-final class EsquemaPepsTest extends TestCase
+final class EsquemaPepsTest extends BaseDeTeste
 {
     private const SQL_SALDO_POR_LOTE = <<<'SQL'
         SELECT l.id AS lote_id, SUM(m.quantidade) AS saldo
@@ -39,68 +34,11 @@ final class EsquemaPepsTest extends TestCase
         LIMIT 1
         SQL;
 
-    private const HOJE = '2026-11-09';
-    private const AGORA = '2026-11-09 17:00:00'; // UTC
-
-    private static PDO $pdo;
-    private int $categoriaId;
-    private int $funcionarioId;
-
-    public static function setUpBeforeClass(): void
-    {
-        $dsn  = getenv('TEST_DB_DSN') ?: 'mysql:unix_socket=/run/mysqld/mysqld.sock;charset=utf8mb4';
-        $user = getenv('TEST_DB_USER') ?: 'root';
-        $pass = getenv('TEST_DB_PASS') ?: '';
-        $opts = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC];
-
-        $admin = new PDO($dsn, $user, $pass, $opts);
-        $admin->exec('DROP DATABASE IF EXISTS estoque_test');
-        $admin->exec('CREATE DATABASE estoque_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-
-        self::$pdo = new PDO($dsn . ';dbname=estoque_test', $user, $pass, $opts);
-
-        // Aplica duas vezes: a segunda prova a idempotência.
-        self::aplicarMigracoes();
-        self::aplicarMigracoes();
-    }
-
-    private static function aplicarMigracoes(): void
-    {
-        $arquivos = glob(__DIR__ . '/../migrations/*.sql');
-        sort($arquivos);
-        foreach ($arquivos as $arquivo) {
-            $sql = (string) file_get_contents($arquivo);
-            $sql = preg_replace('/^\s*--.*$/m', '', $sql);
-            foreach (preg_split('/;\s*(?:\r?\n|$)/', $sql) as $comando) {
-                $comando = trim($comando);
-                if ($comando !== '') {
-                    self::$pdo->exec($comando);
-                }
-            }
-        }
-    }
-
-    protected function setUp(): void
-    {
-        self::$pdo->beginTransaction();
-        self::$pdo->exec("INSERT INTO categoria (nome) VALUES ('Teste')");
-        $this->categoriaId = (int) self::$pdo->lastInsertId();
-        self::$pdo->exec("INSERT INTO funcionario (nome, pin_hash, criado_em) VALUES ('Func Teste', 'x', '" . self::AGORA . "')");
-        $this->funcionarioId = (int) self::$pdo->lastInsertId();
-    }
-
-    protected function tearDown(): void
-    {
-        self::$pdo->rollBack();
-    }
-
-    // ---------------------------------------------------------------
-
     public function testPepsESaldoPorLoteComCincoMovimentacoesEDoisLotes(): void
     {
         $produto = $this->criarProduto('000001', 'Queijo mussarela', 'KG');
-        $l1 = $this->criarLote($produto, '2026-11-12'); // vence primeiro
-        $l2 = $this->criarLote($produto, '2026-11-19'); // vence depois (criado depois, mas movimentado antes)
+        $l1 = $this->repo->obterOuCriarLote($produto, '2026-11-12', self::AGORA); // vence primeiro
+        $l2 = $this->repo->obterOuCriarLote($produto, '2026-11-19', self::AGORA); // vence depois
 
         // 1) Estoque inicial entra no lote que vence DEPOIS
         $this->mov($produto, $l2, 'ESTOQUE_INICIAL', '10.000');
@@ -130,15 +68,16 @@ final class EsquemaPepsTest extends TestCase
         $this->assertSaldos([$l1 => 0.0, $l2 => 7.5], $produto);
         $this->assertSame($l2, $this->proximoLote($produto, self::HOJE));
 
-        $total = (float) self::$pdo->query('SELECT SUM(quantidade) FROM movimentacao WHERE produto_id = ' . $produto)->fetchColumn();
-        $this->assertEqualsWithDelta(7.5, $total, 0.0005);
+        $st = self::$pdo->prepare('SELECT SUM(quantidade) FROM movimentacao WHERE produto_id = :p');
+        $st->execute([':p' => $produto]);
+        $this->assertEqualsWithDelta(7.5, (float) $st->fetchColumn(), 0.0005);
     }
 
     public function testFkCompostaImpedeLoteDeOutroProduto(): void
     {
         $a = $this->criarProduto('000002', 'Arroz', 'KG');
         $b = $this->criarProduto('000003', 'Feijão', 'KG');
-        $loteDeA = $this->criarLote($a, '2026-12-01');
+        $loteDeA = $this->repo->obterOuCriarLote($a, '2026-12-01', self::AGORA);
 
         try {
             $this->mov($b, $loteDeA, 'ENTRADA', '1.000');
@@ -151,7 +90,7 @@ final class EsquemaPepsTest extends TestCase
     public function testChaveDeIdempotenciaImpedeMovimentacaoDuplicada(): void
     {
         $p = $this->criarProduto('000004', 'Leite integral', 'UN');
-        $l = $this->criarLote($p, '2026-12-01');
+        $l = $this->repo->obterOuCriarLote($p, '2026-12-01', self::AGORA);
         $chave = '3f2b8c1e-9a4d-4c6e-8f10-1a2b3c4d5e6f';
 
         $this->mov($p, $l, 'ENTRADA', '12.000', $chave);
@@ -161,7 +100,7 @@ final class EsquemaPepsTest extends TestCase
         } catch (PDOException $e) {
             $this->assertSame('23000', (string) $e->getCode());
         }
-        $this->assertSame(1, (int) self::$pdo->query('SELECT COUNT(*) FROM movimentacao WHERE produto_id = ' . $p)->fetchColumn());
+        $this->assertCount(1, $this->movimentacoes($p));
     }
 
     public function testMigracaoReaplicadaNaoDuplicaSeeds(): void
@@ -169,26 +108,16 @@ final class EsquemaPepsTest extends TestCase
         $this->assertSame(5, (int) self::$pdo->query('SELECT COUNT(*) FROM tipo_movimentacao')->fetchColumn());
         $this->assertSame(11, (int) self::$pdo->query('SELECT COUNT(*) FROM unidade')->fetchColumn());
         $this->assertSame('7', (string) self::$pdo->query("SELECT valor FROM config WHERE chave = 'alerta_vencimento_dias'")->fetchColumn());
+        $this->assertSame('5', (string) self::$pdo->query("SELECT valor FROM config WHERE chave = 'pin_max_tentativas'")->fetchColumn());
+    }
+
+    public function testSomenteKgAceitaDecimalNoCatalogoDeUnidades(): void
+    {
+        $st = self::$pdo->query('SELECT sigla FROM unidade WHERE permite_decimal = 1 ORDER BY sigla');
+        $this->assertSame(['KG'], array_column($st->fetchAll(), 'sigla'));
     }
 
     // ---------------------------------------------------------------
-
-    private function criarProduto(string $codigo, string $nome, string $unidade): int
-    {
-        $st = self::$pdo->prepare(
-            'INSERT INTO produto (codigo, nome, categoria_id, unidade_sigla, criado_em)
-             VALUES (:c, :n, :cat, :u, :t)'
-        );
-        $st->execute([':c' => $codigo, ':n' => $nome, ':cat' => $this->categoriaId, ':u' => $unidade, ':t' => self::AGORA]);
-        return (int) self::$pdo->lastInsertId();
-    }
-
-    private function criarLote(int $produto, string $validade): int
-    {
-        $st = self::$pdo->prepare('INSERT INTO lote (produto_id, validade, criado_em) VALUES (:p, :v, :t)');
-        $st->execute([':p' => $produto, ':v' => $validade, ':t' => self::AGORA]);
-        return (int) self::$pdo->lastInsertId();
-    }
 
     private function mov(int $produto, int $lote, string $tipo, string $quantidade, ?string $chave = null): void
     {
@@ -213,7 +142,7 @@ final class EsquemaPepsTest extends TestCase
         }
         $this->assertSame(array_keys($esperado), array_keys($real), 'Conjunto de lotes diferente do esperado');
         foreach ($esperado as $lote => $saldo) {
-            $this->assertEqualsWithDelta($saldo, $real[$lote], 0.0005, "Saldo do lote $lote");
+            $this->assertEqualsWithDelta($saldo, $real[$lote], 0.0005, "Saldo do lote {$lote}");
         }
     }
 

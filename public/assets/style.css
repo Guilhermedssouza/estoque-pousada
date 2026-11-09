@@ -1,0 +1,374 @@
+/* Tela do funcionário: celular, letra grande, uso com uma mão.
+   Alvos de toque de no mínimo 60px. Nada de passar o dedo com precisão. */
+
+:root {
+  --verde: #0f6b55;
+  --verde-claro: #e6f3ef;
+  --entrada: #137a4e;
+  --saida: #b4541b;
+  --descarte: #8a2b2b;
+  --tinta: #16211e;
+  --tinta-fraca: #5a6b66;
+  --fundo: #f4f6f5;
+  --papel: #ffffff;
+  --borda: #d6dedb;
+  --erro: #9b1c1c;
+  --raio: 14px;
+  --sombra: 0 1px 3px rgba(16, 33, 29, .10), 0 6px 16px rgba(16, 33, 29, .06);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* display:flex/grid nas regras abaixo venceria o display:none padrão de
+   [hidden]. Sem isto, a camada "Aguarde..." some da vista mas continua
+   por cima da tela, engolindo todo toque do funcionário. */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ------------------------------------------------------------- topo */
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--verde);
+  color: #fff;
+  padding: 10px 12px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topo-titulo {
+  flex: 1;
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topo button {
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.voltar { font-size: 22px; line-height: 1; }
+
+/* ------------------------------------------------------------ telas */
+
+#palco { padding: 16px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+
+.tela[hidden] { display: none; }
+
+.centrada { text-align: center; padding-top: 32px; }
+
+h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 4px 0 16px;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------- listas */
+
+.lista { display: flex; flex-direction: column; gap: 10px; }
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:active { background: var(--verde-claro); }
+
+.item .detalhe {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tinta-fraca);
+}
+
+.vazio { color: var(--tinta-fraca); padding: 24px 4px; text-align: center; }
+
+/* ------------------------------------------------------- busca */
+
+.busca {
+  width: 100%;
+  min-height: 60px;
+  padding: 0 16px;
+  font-size: 20px;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+  margin-bottom: 12px;
+}
+
+.busca:focus { outline: 3px solid var(--verde); outline-offset: 1px; border-color: var(--verde); }
+
+.filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; }
+
+.chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] { background: var(--verde); color: #fff; border-color: var(--verde); }
+
+/* -------------------------------------------------- botões grandes */
+
+.grandao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 88px;
+  margin-bottom: 14px;
+  border: 0;
+  border-radius: var(--raio);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  color: #fff;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+
+.grandao:active { transform: translateY(1px); }
+
+.grandao .sinal { font-size: 34px; line-height: 1; }
+
+.entrada { background: var(--entrada); }
+.saida { background: var(--saida); }
+.confirmar { background: var(--verde); min-height: 96px; }
+.continuar { background: var(--verde); }
+
+.secundario {
+  width: 100%;
+  min-height: 60px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--descarte);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------- cartão do produto */
+
+.cartao-produto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-left: 6px solid var(--verde);
+  border-radius: var(--raio);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--sombra);
+}
+
+.cartao-produto strong { font-size: 22px; line-height: 1.2; }
+
+.saldo { font-size: 17px; color: var(--tinta-fraca); }
+
+.aviso {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--descarte);
+  background: #fdf0ef;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+/* --------------------------------------------------------- teclado */
+
+.teclado {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.tecla {
+  min-height: 72px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 30px;
+  font-weight: 700;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+
+.tecla:active { background: var(--verde-claro); }
+.tecla.apagar { font-size: 24px; color: var(--saida); }
+.tecla.vazia { visibility: hidden; }
+
+/* ----------------------------------------------------------- visor */
+
+.visor {
+  background: var(--papel);
+  border: 2px solid var(--verde);
+  border-radius: var(--raio);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 44px;
+  font-weight: 800;
+  text-align: right;
+  min-height: 78px;
+  font-variant-numeric: tabular-nums;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.pin-marcas {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0 22px;
+  min-height: 24px;
+}
+
+.pin-bolinha {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--verde);
+}
+
+/* ---------------------------------------------------------- validade */
+
+.data {
+  width: 100%;
+  min-height: 64px;
+  padding: 0 16px;
+  font-size: 22px;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.data-grande {
+  margin: 18px 0 8px;
+  padding: 18px 12px;
+  background: var(--papel);
+  border: 2px solid var(--verde);
+  border-radius: var(--raio);
+  font-size: 40px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dica { color: var(--tinta-fraca); font-size: 15px; margin: 0 0 18px; }
+
+/* ----------------------------------------------------------- resumo */
+
+.resumo {
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 8px 16px 14px;
+  margin: 0 0 20px;
+  box-shadow: var(--sombra);
+}
+
+.resumo dt { font-size: 14px; color: var(--tinta-fraca); margin-top: 12px; }
+.resumo dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+.resumo dd.destaque { color: var(--verde); font-size: 26px; }
+
+/* -------------------------------------------------------- resultado */
+
+.marca-ok {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--entrada);
+  color: #fff;
+  font-size: 54px;
+  line-height: 96px;
+}
+
+.ok-detalhe { font-size: 18px; color: var(--tinta-fraca); margin: 0 0 28px; }
+
+/* ------------------------------------------------------------- erro */
+
+.aviso-erro {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  background: var(--erro);
+  color: #fff;
+  padding: 16px 18px;
+  border-radius: var(--raio);
+  font-size: 18px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  z-index: 50;
+}
+
+.carregando {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(244, 246, 245, .75);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--verde);
+  z-index: 60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
