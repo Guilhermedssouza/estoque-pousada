@@ -2,3 +2,6 @@ vendor/
 config.php
 .env
 *.sql.bak
+.phpunit.result.cache
+.phpunit.cache/
+*.log
