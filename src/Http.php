@@ -112,6 +112,15 @@ final class Http
         return ['id' => (int) $_SESSION['funcionario_id'], 'nome' => (string) $_SESSION['funcionario_nome']];
     }
 
+    /** @return array{id:int,usuario:string} */
+    public static function exigirAdmin(): array
+    {
+        if (empty($_SESSION['admin_id'])) {
+            self::json(['ok' => false, 'codigo' => 'sem_sessao', 'erro' => 'Entre com usuário e senha.'], 401);
+        }
+        return ['id' => (int) $_SESSION['admin_id'], 'usuario' => (string) $_SESSION['admin_usuario']];
+    }
+
     /** Corpo JSON do POST. Não aceita form-urlencoded, para reduzir CSRF. */
     public static function corpoJson(): array
     {

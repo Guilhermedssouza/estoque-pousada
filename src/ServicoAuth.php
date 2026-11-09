@@ -64,6 +64,44 @@ final class ServicoAuth
         return ['id' => (int) $f['id'], 'nome' => $f['nome']];
     }
 
+    /**
+     * Login do administrador. Mesmo limite por IP do funcionário, mais um
+     * limite próprio por usuário. Usuário errado e senha errada devolvem a
+     * MESMA mensagem, para não entregar quais usuários existem.
+     */
+    public function loginAdmin(RepositorioAdmin $repoAdmin, string $usuario, string $senha, string $ip): array
+    {
+        $maxIp    = $this->repo->configInt('ip_max_tentativas', 20);
+        $janelaIp = $this->repo->configInt('ip_janela_minutos', 15);
+
+        if ($this->repo->falhasDoIp($ip, $this->relogio->minutosAtrasUtc($janelaIp)) >= $maxIp) {
+            throw new Bloqueado(
+                sprintf('Muitas tentativas deste aparelho. Espere %d minutos.', $janelaIp),
+                'bloqueado_ip'
+            );
+        }
+
+        $admin = $repoAdmin->administradorPorUsuario($usuario);
+
+        if ($admin === null || !$admin['ativo'] || !password_verify($senha, $admin['senha_hash'])) {
+            $this->repo->registrarLogin('admin', $admin === null ? null : (int) $admin['id'], $ip, false, $this->relogio->agoraUtc());
+            throw new ErroDeNegocio('Usuário ou senha incorretos.', 'login_incorreto');
+        }
+
+        $this->repo->registrarLogin('admin', (int) $admin['id'], $ip, true, $this->relogio->agoraUtc());
+
+        return ['id' => (int) $admin['id'], 'usuario' => $admin['usuario']];
+    }
+
+    /** Hash da senha do admin. Mínimo de 10 caracteres. */
+    public static function hashDeSenha(string $senha): string
+    {
+        if (mb_strlen($senha) < 10) {
+            throw new ErroDeValidacao('A senha do administrador precisa de pelo menos 10 caracteres.', 'senha_curta');
+        }
+        return password_hash($senha, PASSWORD_DEFAULT);
+    }
+
     /** Gera o hash para cadastrar/trocar PIN. Usado pelo painel admin. */
     public static function hashDePin(string $pin): string
     {

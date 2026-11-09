@@ -155,9 +155,10 @@ final class ServicoEstoque
         ?int $funcionarioId,
         ?int $administradorId = null,
         string $chaveIdempotencia = '',
-        ?string $observacao = null
+        ?string $observacao = null,
+        ?int $loteId = null
     ): array {
-        return $this->consumir($produtoId, $quantidade, 'DESCARTE_VENCIMENTO', $funcionarioId, $administradorId, $chaveIdempotencia, $observacao);
+        return $this->consumir($produtoId, $quantidade, 'DESCARTE_VENCIMENTO', $funcionarioId, $administradorId, $chaveIdempotencia, $observacao, $loteId);
     }
 
     private function consumir(
@@ -167,14 +168,15 @@ final class ServicoEstoque
         ?int $funcionarioId,
         ?int $administradorId,
         string $chaveIdempotencia,
-        ?string $observacao
+        ?string $observacao,
+        ?int $loteId = null
     ): array {
         $produto = $this->produtoAtivo($produtoId);
         $qtd = $this->quantidadePositiva($quantidade, $produto);
         $this->exigirAtor($funcionarioId, $administradorId);
 
         return $this->emTransacao(function () use (
-            $produto, $qtd, $tipo, $funcionarioId, $administradorId, $chaveIdempotencia, $observacao
+            $produto, $qtd, $tipo, $funcionarioId, $administradorId, $chaveIdempotencia, $observacao, $loteId
         ): array {
             // Trava antes de ler o saldo: sem isso dois celulares passam juntos.
             $this->repo->bloquearLotes($produto['id']);
@@ -183,6 +185,15 @@ final class ServicoEstoque
             $lotes = $tipo === 'DESCARTE_VENCIMENTO'
                 ? $this->repo->lotesVencidos($produto['id'], $hoje)
                 : $this->repo->lotesDisponiveisPeps($produto['id'], $hoje);
+
+            // O admin pode dar baixa num lote vencido específico, e não no
+            // mais antigo. Saída normal nunca passa lote: quem escolhe é o PEPS.
+            if ($loteId !== null) {
+                $lotes = array_values(array_filter($lotes, static fn(array $l): bool => $l['id'] === $loteId));
+                if ($lotes === []) {
+                    throw new ErroDeNegocio('Lote não encontrado entre os vencidos com saldo.', 'lote_invalido');
+                }
+            }
 
             $disponivel = array_sum(array_column($lotes, 'saldo_mil'));
             if ($disponivel < $qtd) {

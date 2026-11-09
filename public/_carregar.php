@@ -43,11 +43,13 @@ require_once $base . '/src/bootstrap.php';
 /** @var array $CFG */
 $CFG = require $base . '/config.php';
 
-$PDO_APP = \Estoque\Db::conectar($CFG['db']);
-$REPO    = new \Estoque\Repositorio($PDO_APP);
-$RELOGIO = new \Estoque\Relogio();
-$ESTOQUE = new \Estoque\ServicoEstoque($REPO, $RELOGIO);
-$AUTH    = new \Estoque\ServicoAuth($REPO, $RELOGIO);
+$PDO_APP    = \Estoque\Db::conectar($CFG['db']);
+$REPO       = new \Estoque\Repositorio($PDO_APP);
+$REPO_ADMIN = new \Estoque\RepositorioAdmin($PDO_APP);
+$RELOGIO    = new \Estoque\Relogio();
+$ESTOQUE    = new \Estoque\ServicoEstoque($REPO, $RELOGIO);
+$AUTH       = new \Estoque\ServicoAuth($REPO, $RELOGIO);
+$ADMIN      = new \Estoque\ServicoAdmin($REPO_ADMIN, $REPO, $RELOGIO);
 
 \Estoque\Http::exigirHttps($CFG);
 \Estoque\Http::cabecalhosDeSeguranca();
