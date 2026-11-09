@@ -52,16 +52,21 @@ require __DIR__ . '/_carregar.php';
   <section class="tela" id="tela-acao" hidden>
     <div class="cartao-produto">
       <strong id="acao-produto"></strong>
-      <span id="acao-saldo" class="saldo"></span>
+      <div class="cartao-linha">
+        <span class="saldo">Disponível: <b id="acao-saldo"></b></span>
+        <span class="saldo" id="acao-categoria"></span>
+      </div>
       <span id="acao-aviso" class="aviso" hidden></span>
     </div>
-    <button type="button" class="grandao entrada" data-tipo="ENTRADA">
-      <span class="sinal">+</span> ENTRADA
-    </button>
-    <button type="button" class="grandao saida" data-tipo="SAIDA">
-      <span class="sinal">&minus;</span> SAÍDA
-    </button>
-    <button type="button" class="secundario" id="btn-descarte" hidden>Descarte por vencimento</button>
+    <ul class="lotes" id="acao-lotes" hidden></ul>
+    <div class="acoes">
+      <button type="button" class="grandao entrada" data-tipo="ENTRADA">
+        <span class="sinal">+</span> ENTRADA
+      </button>
+      <button type="button" class="grandao saida" data-tipo="SAIDA">
+        <span class="sinal">&minus;</span> SAÍDA
+      </button>
+    </div>
   </section>
 
   <!-- 5. Quantidade -->

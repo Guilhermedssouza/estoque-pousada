@@ -9,7 +9,8 @@ use Estoque\Http;
 Http::exigirMetodo('GET');
 
 /** @var Estoque\Repositorio $REPO */
-Http::executar(static function () use ($REPO): array {
+/** @var Estoque\Relogio $RELOGIO */
+Http::executar(static function () use ($REPO, $RELOGIO): array {
     Http::exigirFuncionario();
 
     $busca = isset($_GET['busca']) ? trim((string) $_GET['busca']) : null;
@@ -23,6 +24,6 @@ Http::executar(static function () use ($REPO): array {
 
     return [
         'categorias' => $REPO->categorias(),
-        'produtos'   => $REPO->buscarProdutos($busca, $categoria, 50),
+        'produtos'   => $REPO->buscarProdutos($busca, $categoria, $RELOGIO->hoje(), 50),
     ];
 });

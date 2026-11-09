@@ -82,14 +82,34 @@ final class Repositorio
         return $r;
     }
 
-    /** Busca por nome, com filtro opcional de categoria. LIKE com escape. */
-    public function buscarProdutos(?string $busca, ?int $categoriaId, int $limite = 50): array
+    /**
+     * Busca por nome, com filtro opcional de categoria. LIKE com escape.
+     *
+     * Já traz o saldo disponível e o vencido de cada produto: a lista mostra
+     * o número direto, sem o funcionário ter que abrir produto por produto.
+     */
+    public function buscarProdutos(?string $busca, ?int $categoriaId, string $hoje, int $limite = 50): array
     {
-        $sql = 'SELECT p.id, p.codigo, p.nome, p.unidade_sigla, p.controla_validade, c.nome AS categoria
+        $sql = 'SELECT p.id, p.codigo, p.nome, p.unidade_sigla, p.controla_validade, c.nome AS categoria,
+                       COALESCE(d.total, 0) AS disponivel, COALESCE(v.total, 0) AS vencido
                   FROM produto p
                   JOIN categoria c ON c.id = p.categoria_id
+                  LEFT JOIN (
+                        SELECT m.produto_id, SUM(m.quantidade) AS total
+                          FROM movimentacao m
+                          JOIN lote l ON l.id = m.lote_id
+                         WHERE l.validade >= :hoje
+                         GROUP BY m.produto_id
+                  ) d ON d.produto_id = p.id
+                  LEFT JOIN (
+                        SELECT m.produto_id, SUM(m.quantidade) AS total
+                          FROM movimentacao m
+                          JOIN lote l ON l.id = m.lote_id
+                         WHERE l.validade < :hoje2
+                         GROUP BY m.produto_id
+                  ) v ON v.produto_id = p.id
                  WHERE p.ativo = 1';
-        $par = [];
+        $par = [':hoje' => $hoje, ':hoje2' => $hoje];
         if ($busca !== null && trim($busca) !== '') {
             $sql .= ' AND p.nome LIKE :b ESCAPE \'!\'';
             $escapado = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($busca));
@@ -106,6 +126,10 @@ final class Repositorio
         return array_map(static function (array $r): array {
             $r['id'] = (int) $r['id'];
             $r['controla_validade'] = (bool) $r['controla_validade'];
+            $r['disponivel_mil'] = Quantidade::paraMilesimos((string) $r['disponivel']);
+            $r['vencido_mil'] = Quantidade::paraMilesimos((string) $r['vencido']);
+            $r['disponivel'] = Quantidade::paraHumano($r['disponivel_mil']);
+            $r['vencido'] = Quantidade::paraHumano($r['vencido_mil']);
             return $r;
         }, $st->fetchAll());
     }

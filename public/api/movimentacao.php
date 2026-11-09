@@ -59,14 +59,10 @@ Http::executar(static function () use ($ESTOQUE): array {
             $chave,
             $observacao !== '' ? $observacao : null
         ),
-        'DESCARTE_VENCIMENTO' => $ESTOQUE->registrarDescarte(
-            $produtoId,
-            $quantidade,
-            $funcionario['id'],
-            null,
-            $chave,
-            $observacao !== '' ? $observacao : null
-        ),
+        // DESCARTE_VENCIMENTO NÃO entra aqui de propósito: dar baixa em lote
+        // vencido é ação do admin, no painel. O funcionário só faz entrada e
+        // saída. Deixar o tipo aberto neste endpoint permitiria sumir com
+        // estoque vencido sem o responsável saber.
         default => throw new ErroDeValidacao('Tipo de movimentação inválido.', 'tipo_invalido'),
     };
 
