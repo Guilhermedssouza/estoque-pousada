@@ -33,8 +33,11 @@ No phpMyAdmin, selecione o banco na coluna da esquerda e abra a aba **SQL**. Rod
 | 1 | `migrations/001_esquema_inicial.sql` | Cria todas as tabelas |
 | 2 | `migrations/002_config_autenticacao.sql` | Parâmetros de PIN e validade |
 | 3 | `migrations/003_dados_catalogo_inicial.sql` | Carrega os 195 produtos |
+| 4 | `migrations/005_indice_lote_validade.sql` | Índice que mantém o painel rápido |
 
 Todos são idempotentes: rodar de novo não duplica nada.
+
+(O `004` fica para o passo 3, porque depende do teste do trigger.)
 
 **Confere:** o fim do arquivo 3 mostra duas consultas. A primeira tem que devolver **195**. A segunda tem que mostrar DISPENSA 91, GELADEIRA / FREEZER 98, LIMPEZA 6.
 
@@ -228,7 +231,7 @@ Anote a data em que fez este teste. Refaça a cada 6 meses.
 ## Checklist antes de liberar para os funcionários
 
 - [ ] PHP 8.3 ou mais novo confirmado no cPanel
-- [ ] As 3 migrações rodaram e a conferência deu 195 produtos
+- [ ] As migrações 001, 002, 003 e 005 rodaram, e a conferência deu 195 produtos
 - [ ] Teste do trigger feito, e o 004 rodado se foi aceito
 - [ ] `config.php` fora da pasta pública, e a URL dele dá 404
 - [ ] Site abre em HTTPS, e HTTP redireciona sozinho

@@ -61,6 +61,14 @@ LIMIT 1;
 3. Criar lote na entrada: `INSERT` com UNIQUE `(produto_id, validade)`. Em caso de corrida, capturar o erro 1062 e reler o lote.
 4. Limite de tentativas de PIN: contar linhas `sucesso = 0` de `log_login` na janela, por usuário e por IP.
 
+## Índices que existem por um motivo
+
+| Índice | Onde | Por quê |
+|---|---|---|
+| `ix_lote_validade` (migração 005) | `lote(validade)` | As consultas de "vencendo" e "vencido" filtram por faixa de validade. O UNIQUE `(produto_id, validade)` não serve para isso, porque o banco não usa a segunda coluna de uma chave composta sozinha. Sem este índice, o painel varria a tabela inteira de movimentações: **458 ms contra 18 ms**, medido com 5400 movimentações. |
+| `ix_mov_lote_produto` | `movimentacao(lote_id, produto_id)` | Soma do saldo por lote, que é a consulta mais repetida do sistema. |
+| `ix_mov_produto_data`, `ix_mov_func_data`, `ix_mov_data` | `movimentacao` | Filtros do histórico no painel. |
+
 ## Limites do esquema (o que o banco NÃO garante)
 
 Sem `CHECK` (ignorado em MySQL < 8.0.16), sem trigger e sem view nesta migração. Ficam na aplicação, com teste: quantidade ≠ 0, sinal por tipo, ator único, observação do Ajuste, decimal só em unidade com `permite_decimal`, `controla_validade` coerente com o lote. O append-only no banco depende do trigger da migração 002, ainda não escrita.
