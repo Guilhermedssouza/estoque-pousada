@@ -67,6 +67,8 @@ O que entrou sem conferência está listado em **[docs/conferencia-catalogo.md](
 - **[DECISOES.md](DECISOES.md)** — o que foi decidido, por quê, e o que está pendente
 - **[docs/dicionario-de-dados.md](docs/dicionario-de-dados.md)** — as tabelas
 - **[docs/conferencia-catalogo.md](docs/conferencia-catalogo.md)** — o que conferir no catálogo
+- **[docs/guia-do-funcionario.md](docs/guia-do-funcionario.md)** — uma folha para imprimir e deixar na cozinha
+- **[docs/guia-do-responsavel.md](docs/guia-do-responsavel.md)** — a rotina do painel
 - **[CLAUDE.md](CLAUDE.md)** — os requisitos do projeto
 
 ## Segurança
