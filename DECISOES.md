@@ -107,3 +107,37 @@ Tirar o `FOR UPDATE` NÃO foi pego pelos testes de uma conexão só, e foi por i
 
 ### Próximo passo
 Decidir o painel (ver conversa sobre planilha x painel) e fazer a etapa 2 terminar: a planilha de revisão preenchida.
+
+## Etapas 2 e 5 — Catálogo, painel admin e publicação (2026-11-09, fim do dia)
+
+### Decidido pelo dono nesta sessão
+- **Descarte por vencimento sai da tela do funcionário.** Vira ação exclusiva do responsável, no painel. O controle de validade CONTINUA em todo produto; só o botão saiu. O endpoint do funcionário recusa o tipo `DESCARTE_VENCIMENTO` de propósito: deixar aberto permitiria sumir com estoque vencido sem o responsável saber.
+- **Catálogo não passa por planilha de revisão.** O dono não quis preencher 189 linhas. Importação automática com as unidades como estão, e correção no painel.
+- **Layout: só o celular.** A tela do funcionário mantém formato de celular em qualquer aparelho. A versão de computador do sistema é o painel admin, que já é layout largo. Decisão tomada pelo dono depois de ver as duas lado a lado.
+- **Nada de planilha espelhando o banco.** O dono perguntou se a planilha podia acompanhar o MySQL para ter gráfico bonito. Recusado, com o motivo: duas fontes de verdade, e alguém vai editar a planilha. O gráfico virou o painel admin, que lê o banco ao vivo, mais exportação CSV sob demanda (mão única). Se ele ainda quiser depois de usar o painel, fica para a etapa 7 como cópia só-leitura.
+
+### Decisões técnicas
+- **Painel conta, não soma.** Somar 10 KG de arroz com 36 UN de ovos dá 46 de nada. Os gráficos contam produtos e lotes. Quantidade só aparece quando é de um produto só.
+- **Gráficos em SVG escrito à mão**, sem biblioteca de CDN: a CSP só aceita script do próprio servidor, e assim o painel abre sem internet externa. Paleta `#0e8a67` / `#b45309`, validada para daltonismo (ΔE 9,9 em deuteranopia), com rótulo direto em cada barra.
+- **Unidade trava quando o produto tem estoque.** Trocar `UN` por `KG` reescreveria o sentido de todo o histórico. Com saldo zero, libera.
+- **Migração de dados separada das de esquema.** Arquivos com `_dados_` no nome não entram na suíte comum: os códigos reais (000000 em diante) esbarravam nos produtos inventados dos testes. O catálogo tem `CatalogoTest`, com banco próprio.
+- **Os testes agora rodam COM o trigger de append-only ativo** (migração 004 entra na suíte). Isso provou que o `ConcorrenciaTest` limpava a base com `DELETE FROM movimentacao` — o que o trigger, com razão, bloqueia. Teste reescrito para usar produto novo a cada caso.
+- **`instalar.php` cria o primeiro admin e se tranca** quando já existe um. Ainda assim o DEPLOY.md manda apagar: código que não existe não tem falha.
+
+### Defeitos achados e corrigidos nesta sessão
+- Camada "Aguarde..." com `hidden` mas `display:flex`: invisível e engolindo TODO toque. O app seria inutilizável no celular. Achado pelo teste de navegador, não por leitura de código.
+- `saldo_depois` somava lote vencido: dizia "22 UN" quando só 16 davam para usar.
+- Migrações terminam com consultas de conferência (`SELECT`, `SHOW TRIGGERS`); o aplicador usava `exec()` e o resultado não consumido travava o comando seguinte.
+- Teste de acentuação dava falso positivo: a collation do banco trata `Ã` como `A`, então o `LIKE` casava com tudo. Refeito com comparação por byte.
+
+### Pendências
+- **Versão do MySQL/MariaDB do cPanel.** Não bloqueia: o esquema usa o piso MySQL 5.7 / MariaDB 10.3.
+- **Teste do trigger na HostGator.** Agora importa mais: a API já está escrita e, sem o trigger, o append-only depende só da aplicação. `sql/teste_trigger_hostgator.sql`.
+- **Cópia do backup fora da HostGator.** O DEPLOY.md lista três caminhos; o dono precisa escolher um. É o elo mais fraco.
+- **27 unidades duvidosas** em `docs/conferencia-catalogo.md`, para corrigir no painel ANTES da virada.
+- **Data da virada e quem faz a contagem física.**
+- **Revisão de segurança** por agente separado: disparada nesta sessão.
+- `tools/gerar_revisao_catalogo.py` ficou sem uso quando o dono dispensou a planilha de revisão. Mantido no repositório caso ele mude de ideia.
+
+### Próximo passo
+Resultado da revisão de segurança, depois publicação pelo DEPLOY.md.
