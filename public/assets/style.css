@@ -429,39 +429,66 @@ h1 {
 
 /* ------------------------------------------------- tela de computador
 
-   No celular o app preenche a tela e fica certo colado no topo. Num monitor
-   sobrava um vazio enorme embaixo e tudo ficava lá em cima, longe demais da
-   linha dos olhos e do mouse.
+   O app é feito para celular: coluna estreita e em pé. Num monitor largo,
+   esticar essa coluna deixaria tudo deitado e o que você vê no PC não seria
+   o que o funcionário vê no celular.
 
-   `margin-block: auto` centraliza na vertical e, quando o conteúdo é maior
-   que a janela, as margens viram zero sozinhas: nada é cortado em cima.
-   `justify-content: center` faria o corte. */
+   Então, no computador, o app continua numa coluna de largura de celular,
+   centralizada na tela, com a aparência de um aparelho. O formato em pé é
+   o mesmo nos dois lugares.
+
+   `margin: auto` no eixo vertical centraliza e vira zero sozinho quando o
+   conteúdo passa da altura da janela, então o topo nunca é cortado.
+   `justify-content: center` cortaria. */
 
 @media (min-width: 640px) and (min-height: 560px) {
+  :root { --largura-aparelho: 400px; }
+
   body {
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    background: #e4eae7;
+    padding: 20px 0;
+  }
+
+  .topo,
+  #palco {
+    width: var(--largura-aparelho);
+    max-width: 100%;
+    flex: 0 0 auto;
+  }
+
+  /* Vira um bloco só, com cara de aparelho em pé. */
+  .topo {
+    position: static;
+    border-radius: 16px 16px 0 0;
+    padding: 10px 14px;
   }
 
   #palco {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    padding: 24px 16px;
+    background: var(--fundo);
+    border: 1px solid #cfd8d4;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(16, 33, 29, .12);
+    padding: 16px;
+    /* Altura de celular em pé (400 x ~620). Em janela baixa, encolhe em vez
+       de estourar para fora da tela. */
+    min-height: min(620px, calc(100dvh - 150px));
   }
 
-  .tela:not([hidden]) {
-    margin-block: auto;
-    width: 100%;
+  /* Quando a barra verde aparece, ela é o topo do aparelho. */
+  .topo:not([hidden]) + #palco {
+    border-top: 0;
+    border-radius: 0 0 16px 16px;
   }
 
-  /* Com mais espaço disponível, o teclado e os botões podem respirar. */
-  .tecla { min-height: 56px; font-size: 23px; }
-  .visor { font-size: 32px; min-height: 56px; line-height: 38px; }
-  .grandao { min-height: 64px; font-size: 18px; }
-  .item { min-height: 52px; }
-  h1 { font-size: 21px; }
+  /* Centraliza o conjunto na vertical, sem cortar nada. */
+  #palco { margin-block: auto; }
+  .topo:not([hidden]) { margin-top: auto; }
+  .topo:not([hidden]) + #palco { margin-top: 0; margin-bottom: auto; }
+
+  .carregando { border-radius: 16px; }
 }
