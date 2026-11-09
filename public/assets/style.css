@@ -426,3 +426,42 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ------------------------------------------------- tela de computador
+
+   No celular o app preenche a tela e fica certo colado no topo. Num monitor
+   sobrava um vazio enorme embaixo e tudo ficava lá em cima, longe demais da
+   linha dos olhos e do mouse.
+
+   `margin-block: auto` centraliza na vertical e, quando o conteúdo é maior
+   que a janela, as margens viram zero sozinhas: nada é cortado em cima.
+   `justify-content: center` faria o corte. */
+
+@media (min-width: 640px) and (min-height: 560px) {
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #palco {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 24px 16px;
+  }
+
+  .tela:not([hidden]) {
+    margin-block: auto;
+    width: 100%;
+  }
+
+  /* Com mais espaço disponível, o teclado e os botões podem respirar. */
+  .tecla { min-height: 56px; font-size: 23px; }
+  .visor { font-size: 32px; min-height: 56px; line-height: 38px; }
+  .grandao { min-height: 64px; font-size: 18px; }
+  .item { min-height: 52px; }
+  h1 { font-size: 21px; }
+}
