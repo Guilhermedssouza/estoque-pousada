@@ -141,3 +141,41 @@ Decidir o painel (ver conversa sobre planilha x painel) e fazer a etapa 2 termin
 
 ### Próximo passo
 Resultado da revisão de segurança, depois publicação pelo DEPLOY.md.
+
+## Fechamento da sessão (2026-11-09, noite)
+
+### Auditoria de segurança — feita por mim, NÃO é a independente
+O CLAUDE.md exige revisão "por um agente separado, que não viu o código sendo escrito". Um agente desses foi disparado e **o dono o interrompeu**. Como o crédito na nuvem é limitado, não abri outro sem pedido. Então **a etapa 6 continua em aberto**: a auditoria abaixo fui eu quem fiz, e eu escrevi o código que auditei. Vale como varredura, não como revisão independente.
+
+Verificado com curl contra o servidor rodando, e sem achado:
+- endpoint sem login devolve 401, inclusive os do painel
+- sessão de funcionário não alcança nenhum endpoint de admin (testado em painel, funcionários, logs, cadastro e descarte)
+- POST sem token CSRF, ou com token errado, é recusado
+- injeção por URL (aspas, UNION, DROP, ponto-e-vírgula, inteiro gigante) cai no filtro de tipo e não chega ao SQL; a tabela `produto` continuou intacta depois das tentativas
+- curinga de LIKE escapado: buscar por `%` devolve zero, não a lista inteira
+- nenhuma resposta vaza caminho de arquivo, SQL ou stack trace
+- `instalar.php` se recusa a criar um segundo admin
+- trigger barra UPDATE e DELETE em `movimentacao`
+
+Corrigido na auditoria:
+- `X-Powered-By` entregava a versão exata do PHP
+- `display_errors` não estava explicitamente desligado
+- a lista do funcionário cortava em 50 sem avisar: com 195 produtos, quem procurava um do fim do alfabeto concluía que ele não existia
+
+### Desempenho
+Teste de carga com 195 produtos, 1080 lotes e 5400 movimentações (cerca de dois anos de uso): o painel levava **458 ms**. O otimizador varria a tabela inteira de movimentação porque o filtro por faixa de validade não tinha índice utilizável. Migração 005 resolveu: **18 ms**. Tudo o mais já estava abaixo de 10 ms.
+
+### Defeitos de tela achados pelo navegador
+- Filtro de categoria rolava na horizontal e a terceira categoria (LIMPEZA) ficava fora da tela, sem pista de que existia. Agora quebra linha.
+
+### Estado final
+- 54 testes PHPUnit passando (318 asserções)
+- Os dois roteiros de navegador passam ponta a ponta contra o catálogo real de 195 produtos, com os triggers ativos
+
+### O que falta, e só o dono pode fazer
+1. Versão do PHP no cPanel (precisa ser 8.3+)
+2. Teste do trigger na HostGator (`sql/teste_trigger_hostgator.sql`)
+3. Escolher como guardar o backup fora da HostGator
+4. Corrigir as 27 unidades duvidosas ANTES da virada
+5. Data da virada e quem faz a contagem
+6. A revisão de segurança independente (etapa 6)

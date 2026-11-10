@@ -172,7 +172,9 @@ h1 {
 
 .busca:focus { outline: 2px solid var(--verde); outline-offset: 1px; border-color: var(--verde); }
 
-.filtros { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+/* Quebra linha em vez de rolar na horizontal: com rolagem, a terceira
+   categoria ficava fora da tela e sem nenhuma pista de que existia. */
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 8px; }
 
 .chip {
   flex: 0 0 auto;

@@ -38,12 +38,18 @@ Resumo da ordem: criar banco → rodar `migrations/001`, `002`, `003` → testar
 Precisa de PHP 8.3+, `pdo_mysql` e um MySQL/MariaDB local.
 
 ```bash
-# sobe o banco local (nesta VM o 'service' não funciona)
-mkdir -p /run/mysqld && chown mysql:mysql /run/mysqld
-nohup mysqld_safe &
-
 phpunit
 ```
+
+Para abrir as telas e rodar os roteiros de navegador:
+
+```bash
+bash tools/preparar_dev.sh          # sobe o banco, aplica tudo, semeia e serve em :8080
+node tools/capturar_telas.js  http://127.0.0.1:8080/       /tmp/telas
+node tools/capturar_painel.js http://127.0.0.1:8080/admin/ /tmp/painel guilherme pousada12345
+```
+
+**Rode `preparar_dev.sh` antes de cada roteiro.** Eles consomem o que verificam — a baixa do lote vencido, por exemplo, some com o lote vencido — e a segunda execução falharia por falta de dado, parecendo defeito.
 
 Os testes criam e destroem os bancos `estoque_test`, `estoque_test_conc` e `estoque_test_catalogo`. Não tocam em nada seu.
 
