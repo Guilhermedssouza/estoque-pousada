@@ -142,6 +142,16 @@ h1 {
 
 .vazio { color: var(--tinta-fraca); padding: 18px 4px; text-align: center; font-size: 14px; }
 
+.aviso-lista {
+  margin: 0 0 2px;
+  padding: 7px 10px;
+  background: #fff8e6;
+  color: #6b5200;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Lista de nomes na entrada: um pouco mais alta, é o primeiro toque do dia. */
 #lista-funcionarios .item { min-height: 54px; font-size: 16px; }
 #lista-funcionarios .item-nome { font-size: 16px; }

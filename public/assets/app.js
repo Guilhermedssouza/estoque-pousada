@@ -202,7 +202,7 @@
     api(url)
       .then(function (d) {
         desenharFiltros(d.categorias);
-        desenharProdutos(d.produtos);
+        desenharProdutos(d.produtos, d.cortou, d.limite);
       })
       .catch(function (e) { mostrarErro(e.erro || 'Não consegui carregar os produtos.'); });
   }
@@ -229,9 +229,19 @@
     });
   }
 
-  function desenharProdutos(produtos) {
+  function desenharProdutos(produtos, cortou, limite) {
     var lista = $('lista-produtos');
     lista.textContent = '';
+
+    // Com 195 produtos a lista nao cabe inteira. Sem este aviso, quem procura
+    // um produto do fim do alfabeto conclui que ele nao existe.
+    if (cortou) {
+      var aviso = document.createElement('p');
+      aviso.className = 'aviso-lista';
+      aviso.textContent = 'Mostrando os primeiros ' + limite + '. Digite o nome para achar o resto.';
+      lista.appendChild(aviso);
+    }
+
     if (!produtos.length) {
       var p = document.createElement('p');
       p.className = 'vazio';

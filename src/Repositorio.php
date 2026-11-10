@@ -119,11 +119,20 @@ final class Repositorio
             $sql .= ' AND p.categoria_id = :c';
             $par[':c'] = $categoriaId;
         }
-        $sql .= ' ORDER BY p.nome LIMIT ' . max(1, min(200, $limite));
+        // Pede um a mais que o limite: se vier, a lista foi cortada e a tela
+        // avisa. Sem isso o funcionário acha que o produto sumiu do sistema.
+        $maximo = max(1, min(200, $limite));
+        $sql .= ' ORDER BY p.nome LIMIT ' . ($maximo + 1);
 
         $st = $this->pdo->prepare($sql);
         $st->execute($par);
-        return array_map(static function (array $r): array {
+        $linhas = $st->fetchAll();
+        $cortou = count($linhas) > $maximo;
+        if ($cortou) {
+            array_pop($linhas);
+        }
+
+        $produtos = array_map(static function (array $r): array {
             $r['id'] = (int) $r['id'];
             $r['controla_validade'] = (bool) $r['controla_validade'];
             $r['disponivel_mil'] = Quantidade::paraMilesimos((string) $r['disponivel']);
@@ -131,7 +140,9 @@ final class Repositorio
             $r['disponivel'] = Quantidade::paraHumano($r['disponivel_mil']);
             $r['vencido'] = Quantidade::paraHumano($r['vencido_mil']);
             return $r;
-        }, $st->fetchAll());
+        }, $linhas);
+
+        return ['produtos' => $produtos, 'cortou' => $cortou, 'limite' => $maximo];
     }
 
     public function categorias(): array

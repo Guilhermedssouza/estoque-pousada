@@ -70,6 +70,11 @@ final class Http
 
     public static function cabecalhosDeSeguranca(): void
     {
+        // O PHP anuncia a versão exata em X-Powered-By. Saber que o servidor
+        // roda "PHP 8.3.6" entrega de graça quais falhas conhecidas tentar.
+        // Não impede ataque nenhum sozinho, mas não há motivo para entregar.
+        header_remove('X-Powered-By');
+
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
         header('Referrer-Policy: same-origin');

@@ -11,6 +11,14 @@
  */
 declare(strict_types=1);
 
+// Erro de PHP vai para o log do servidor, NUNCA para a tela.
+// Mensagem de erro bruta entrega caminho de arquivo, nome de tabela e, em
+// erro de PDO, até trecho de consulta. A hospedagem costuma já vir assim,
+// mas "costuma" não serve para decidir isto.
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('log_errors', '1');
+
 $bases = [
     __DIR__ . '/../../estoque_app', // servidor
     __DIR__ . '/..',                // repositório / desenvolvimento

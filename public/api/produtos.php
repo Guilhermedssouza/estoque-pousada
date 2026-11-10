@@ -22,8 +22,14 @@ Http::executar(static function () use ($REPO, $RELOGIO): array {
         throw new Estoque\ErroDeValidacao('Categoria inválida.', 'categoria_invalida');
     }
 
+    $resultado = $REPO->buscarProdutos($busca, $categoria, $RELOGIO->hoje(), 50);
+
     return [
         'categorias' => $REPO->categorias(),
-        'produtos'   => $REPO->buscarProdutos($busca, $categoria, $RELOGIO->hoje(), 50),
+        'produtos'   => $resultado['produtos'],
+        // true quando havia mais produtos do que coube: a tela avisa, para o
+        // funcionário não achar que o produto sumiu do sistema.
+        'cortou'     => $resultado['cortou'],
+        'limite'     => $resultado['limite'],
     ];
 });
