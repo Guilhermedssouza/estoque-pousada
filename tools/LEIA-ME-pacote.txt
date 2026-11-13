@@ -1,0 +1,24 @@
+CONTROLE DE ESTOQUE DA POUSADA - PACOTE PARA A HOSPEDAGEM
+
+O QUE TEM AQUI
+  1-INSTALAR_BANCO_COMPLETO.sql   -> vai no phpMyAdmin (aba Importar)
+  estoque_app\                     -> vai para a PASTA PRIVADA (fora do public_html)
+  public_html\estoque\             -> vai para dentro do public_html
+
+ORDEM
+  1. cPanel: criar o banco e o usuario do banco (anote o nome COMPLETO, com o prefixo da conta).
+  2. phpMyAdmin: clicar no nome do banco > Importar > 1-INSTALAR_BANCO_COMPLETO.sql
+  3. Gerenciador de Arquivos: subir "estoque_app" para a raiz da conta
+     (ao lado do public_html, NAO dentro dele).
+  4. Subir o conteudo de "public_html\estoque" para public_html/estoque.
+  5. Em estoque_app, copiar config.example.php como config.php e preencher
+     com os dados do banco. config.php nunca vai para o GitHub.
+  6. Abrir seudominio/estoque/diagnostico.php. Tudo tem que aparecer "ok".
+     Depois APAGUE o diagnostico.php.
+  7. Abrir seudominio/estoque/admin/instalar.php, criar o administrador
+     e DEPOIS APAGAR o arquivo instalar.php.
+  8. Cadastrar os funcionarios no painel.
+
+SE DER ERRO 500: rode o diagnostico.php (passo 6) e me mande o que apareceu.
+Passo a passo completo, com conferencias: DEPLOY.md
+Confirme no cPanel (Selecionar versao do PHP) que o dominio esta em PHP 8.3 ou mais novo.

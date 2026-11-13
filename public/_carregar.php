@@ -20,8 +20,9 @@ ini_set('display_startup_errors', '0');
 ini_set('log_errors', '1');
 
 $bases = [
-    __DIR__ . '/../../estoque_app', // servidor
-    __DIR__ . '/..',                // repositório / desenvolvimento
+    __DIR__ . '/../../estoque_app',     // servidor: ~/estoque_app e ~/public_html/estoque
+    __DIR__ . '/../../../estoque_app',  // servidor com uma pasta a mais (domínio dentro de public_html)
+    __DIR__ . '/..',                    // repositório / desenvolvimento
 ];
 
 $base = null;
@@ -51,7 +52,18 @@ require_once $base . '/src/bootstrap.php';
 /** @var array $CFG */
 $CFG = require $base . '/config.php';
 
-$PDO_APP    = \Estoque\Db::conectar($CFG['db']);
+// Falha de conexão não pode virar tela em branco: o dono precisa saber que
+// é o banco. A mensagem técnica (que pode citar usuário e servidor) vai só
+// para o log do servidor, nunca para o navegador.
+try {
+    $PDO_APP = \Estoque\Db::conectar($CFG['db']);
+} catch (\Throwable $e) {
+    error_log('estoque: falha ao conectar no banco: ' . $e->getMessage());
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'erro' => 'Sem conexão com o banco de dados. Confira nome, usuário e senha no config.php.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 $REPO       = new \Estoque\Repositorio($PDO_APP);
 $REPO_ADMIN = new \Estoque\RepositorioAdmin($PDO_APP);
 $RELOGIO    = new \Estoque\Relogio();
