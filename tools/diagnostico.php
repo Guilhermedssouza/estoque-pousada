@@ -54,4 +54,9 @@ try {
 } catch (Exception $e) {
     echo "\nPROBLEMA NA CONEXAO COM O BANCO:\n" . $e->getMessage() . "\n";
 }
+linha('Pasta de sessoes do PHP', session_save_path() === '' ? '(padrao)' : session_save_path());
+linha('Validade padrao da sessao (s)', ini_get('session.gc_maxlifetime'));
+$ps = $base . '/sessoes';
+linha('Pasta de sessoes do app', is_dir($ps) ? ($ps . (is_writable($ps) ? '  (ok, gravavel)' : '  (SEM PERMISSAO DE ESCRITA)')) : 'sera criada no primeiro login');
+linha('Pasta app gravavel?', is_writable($base) ? 'sim (ok)' : 'NAO (o app nao consegue criar a pasta de sessoes)');
 echo "\nAgora APAGUE este arquivo (diagnostico.php).\n";

@@ -74,4 +74,5 @@ $ADMIN      = new \Estoque\ServicoAdmin($REPO_ADMIN, $REPO, $RELOGIO);
 
 \Estoque\Http::exigirHttps($CFG);
 \Estoque\Http::cabecalhosDeSeguranca();
+$CFG['app']['pasta_sessoes'] = $base . '/sessoes';
 \Estoque\Http::iniciarSessao($CFG);

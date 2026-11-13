@@ -24,9 +24,27 @@ final class Http
             'samesite' => 'Strict',
         ]);
         session_name('ESTOQUEPOUSADA');
-        session_start();
 
         $minutos = (int) ($cfg['app']['sessao_minutos'] ?? 720);
+
+        // Hospedagem compartilhada costuma apagar os arquivos de sessão da
+        // pasta padrão depois de ~24 minutos parado, não importa o que o
+        // app configure: o responsável via "Sessão expirada" sem ter passado
+        // o tempo. Guardar as sessões numa pasta própria (bloqueada pelo
+        // .htaccess da pasta do app) e alinhar o prazo resolve isso.
+        ini_set('session.gc_maxlifetime', (string) ($minutos * 60));
+        $pasta = (string) ($cfg['app']['pasta_sessoes'] ?? '');
+        if ($pasta !== '') {
+            if (!is_dir($pasta)) {
+                @mkdir($pasta, 0700, true);
+            }
+            if (is_dir($pasta) && is_writable($pasta)) {
+                session_save_path($pasta);
+            }
+        }
+
+        session_start();
+
         if (isset($_SESSION['ultimo_acesso']) && (time() - (int) $_SESSION['ultimo_acesso']) > $minutos * 60) {
             self::encerrarSessao();
             session_start();
