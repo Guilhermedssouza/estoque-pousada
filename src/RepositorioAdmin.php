@@ -190,6 +190,8 @@ final class RepositorioAdmin
                 'quando'       => Relogio::paraExibicao($r['criado_em']),
                 'tipo'         => $r['tipo'],
                 'quantidade'   => Quantidade::paraHumano($mil, $r['unidade_sigla']),
+                'quantidade_mil' => $mil,
+                'unidade'      => $r['unidade_sigla'],
                 'codigo'       => $r['codigo'],
                 'produto'      => $r['produto'],
                 'categoria'    => $r['categoria'],

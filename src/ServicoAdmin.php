@@ -318,16 +318,155 @@ final class ServicoAdmin
     }
 
     /** CSV do histórico filtrado, para abrir no Excel. */
+    /** Teto de linhas por exportação. Acima disso o arquivo avisa que cortou. */
+    public const EXPORTACAO_MAXIMO = 50000;
+
+    /**
+     * Todas as linhas do histórico para exportar, respeitando os filtros.
+     * O repositório entrega no máximo 1000 por consulta; aqui lê em blocos
+     * até acabar. Antes, a exportação pedia 10000 e recebia 1000 sem aviso.
+     *
+     * @return array{0: list<array>, 1: int, 2: bool} linhas, total no banco, se cortou
+     */
+    public function historicoLinhasParaExportar(array $filtros): array
+    {
+        $linhas = [];
+        $total = 0;
+        $bloco = 1000;
+        for ($deslocamento = 0; $deslocamento < self::EXPORTACAO_MAXIMO; $deslocamento += $bloco) {
+            [$parte, $total] = $this->repo->historico($filtros, $bloco, $deslocamento);
+            if ($parte === []) {
+                break;
+            }
+            array_push($linhas, ...$parte);
+            if (count($linhas) >= $total) {
+                break;
+            }
+        }
+        return [$linhas, $total, $total > count($linhas)];
+    }
+
+    private const ROTULO_TIPO = [
+        'ENTRADA'             => 'Entrada',
+        'SAIDA'               => 'Saída',
+        'ESTOQUE_INICIAL'     => 'Estoque inicial',
+        'AJUSTE'              => 'Ajuste',
+        'DESCARTE_VENCIMENTO' => 'Descarte por vencimento',
+    ];
+
+    /** Exportação em Excel (.xlsx): aba do histórico e aba com os filtros usados. */
+    public function historicoXlsx(array $filtros, string $geradoPor): string
+    {
+        [$linhas, $total, $cortou] = $this->historicoLinhasParaExportar($filtros);
+        $X = PlanilhaXlsx::class;
+
+        $corpo = [];
+        foreach ($linhas as $l) {
+            $estiloTipo = match ($l['tipo']) {
+                'SAIDA'               => PlanilhaXlsx::S_SAIDA,
+                'DESCARTE_VENCIMENTO' => PlanilhaXlsx::S_DESCARTE,
+                default               => PlanilhaXlsx::S_ENTRADA,
+            };
+            $mil = (int) $l['quantidade_mil'];
+            $corpo[] = [
+                $X::numero($l['id'], PlanilhaXlsx::S_ID),
+                $X::dataHora($l['quando']),
+                $X::texto(self::ROTULO_TIPO[$l['tipo']] ?? $l['tipo'], $estiloTipo),
+                $X::texto($l['codigo'], PlanilhaXlsx::S_CENTRO),
+                $X::texto($l['produto']),
+                $X::texto($l['categoria']),
+                $X::numero($mil % 1000 === 0 ? intdiv($mil, 1000) : $mil / 1000, $mil % 1000 === 0 ? PlanilhaXlsx::S_INTEIRO : PlanilhaXlsx::S_DECIMAL),
+                $X::texto($l['unidade'], PlanilhaXlsx::S_CENTRO),
+                $X::data($l['validade']),
+                $X::texto($l['responsavel']),
+                $X::texto($l['observacao']),
+                $X::numero($l['estorna_id'], PlanilhaXlsx::S_ID),
+            ];
+        }
+
+        $nomes = [];
+        foreach ($this->base->categorias() as $c) {
+            $nomes['categoria_id'][(int) $c['id']] = $c['nome'];
+        }
+        foreach ($this->repo->funcionarios() as $f) {
+            $nomes['funcionario_id'][(int) $f['id']] = $f['nome'];
+        }
+        $periodo = ($filtros['de'] ?? null) || ($filtros['ate'] ?? null)
+            ? (isset($filtros['de']) ? self::dmy($filtros['de']) : 'início') . ' a ' . (isset($filtros['ate']) ? self::dmy($filtros['ate']) : 'hoje')
+            : 'Todo o período';
+        $agora = $this->relogio->agora()->setTimezone(new \DateTimeZone(Relogio::FUSO_LOCAL))->format('d/m/Y H:i');
+
+        $info = [
+            ['Gerado em', $agora . ' (horário de São Paulo)'],
+            ['Gerado por', $geradoPor],
+            ['Período', $periodo],
+            ['Funcionário', isset($filtros['funcionario_id']) ? ($nomes['funcionario_id'][$filtros['funcionario_id']] ?? '#' . $filtros['funcionario_id']) : 'Todos'],
+            ['Categoria', isset($filtros['categoria_id']) ? ($nomes['categoria_id'][$filtros['categoria_id']] ?? '#' . $filtros['categoria_id']) : 'Todas'],
+            ['Tipo', isset($filtros['tipo']) ? (self::ROTULO_TIPO[$filtros['tipo']] ?? $filtros['tipo']) : 'Todos'],
+            ['Linhas na planilha', (string) count($linhas)],
+        ];
+        if ($cortou) {
+            $info[] = ['ATENÇÃO', 'O filtro tem ' . $total . ' registros e a planilha leva só os ' . count($linhas) . ' mais recentes. Use um período menor.'];
+        }
+        $infoLinhas = [];
+        foreach ($info as [$rotulo, $valor]) {
+            $infoLinhas[] = [$X::texto($rotulo, PlanilhaXlsx::S_ROTULO), $X::texto($valor)];
+        }
+
+        return PlanilhaXlsx::gerar([
+            [
+                'nome' => 'Histórico',
+                'colunas' => [
+                    ['titulo' => 'ID', 'largura' => 8],
+                    ['titulo' => 'Data e hora', 'largura' => 18],
+                    ['titulo' => 'Tipo', 'largura' => 24],
+                    ['titulo' => 'Código', 'largura' => 10],
+                    ['titulo' => 'Produto', 'largura' => 36],
+                    ['titulo' => 'Categoria', 'largura' => 22],
+                    ['titulo' => 'Quantidade', 'largura' => 14],
+                    ['titulo' => 'Unidade', 'largura' => 10],
+                    ['titulo' => 'Validade do lote', 'largura' => 16],
+                    ['titulo' => 'Responsável', 'largura' => 20],
+                    ['titulo' => 'Observação', 'largura' => 40],
+                    ['titulo' => 'Corrige o ID', 'largura' => 13],
+                ],
+                'linhas' => $corpo,
+                'filtro' => true,
+                'congelar' => true,
+            ],
+            [
+                'nome' => 'Filtros usados',
+                'colunas' => [['titulo' => 'Item', 'largura' => 24], ['titulo' => 'Valor', 'largura' => 70]],
+                'linhas' => $infoLinhas,
+                'filtro' => false,
+                'congelar' => true,
+            ],
+        ]);
+    }
+
+    private static function dmy(string $iso): string
+    {
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $iso, $m) === 1 ? "{$m[3]}/{$m[2]}/{$m[1]}" : $iso;
+    }
+
+    /** CSV de reserva, para quando a hospedagem não tiver a extensão zip. */
     public function historicoCsv(array $filtros): string
     {
-        [$linhas] = $this->repo->historico($filtros, 10000, 0);
+        [$linhas] = $this->historicoLinhasParaExportar($filtros);
+
+        // Célula que começa com = + - @ vira fórmula no Excel. Um apóstrofo na
+        // frente mantém como texto (exceto número, que é o que o "-" de uma
+        // quantidade negativa precisa continuar sendo).
+        $seguro = static function (string $v): string {
+            return $v !== '' && strpbrk($v[0], '=+@') !== false ? "'" . $v : $v;
+        };
 
         $saida = fopen('php://temp', 'r+');
-        fputcsv($saida, ['ID', 'Quando', 'Tipo', 'Codigo', 'Produto', 'Categoria', 'Quantidade', 'Validade', 'Responsavel', 'Observacao', 'Estorna'], ';');
+        fputcsv($saida, ['ID', 'Data e hora', 'Tipo', 'Codigo', 'Produto', 'Categoria', 'Quantidade', 'Validade', 'Responsavel', 'Observacao', 'Estorna'], ';');
         foreach ($linhas as $l) {
             fputcsv($saida, [
-                $l['id'], $l['quando'], $l['tipo'], $l['codigo'], $l['produto'], $l['categoria'],
-                $l['quantidade'], $l['validade'] ?? '', $l['responsavel'], $l['observacao'] ?? '', $l['estorna_id'] ?? '',
+                $l['id'], $l['quando'], $l['tipo'], $l['codigo'], $seguro($l['produto']), $l['categoria'],
+                $l['quantidade'], $l['validade'] ?? '', $seguro($l['responsavel']), $seguro((string) ($l['observacao'] ?? '')), $l['estorna_id'] ?? '',
             ], ';');
         }
         rewind($saida);

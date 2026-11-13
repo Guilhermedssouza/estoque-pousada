@@ -125,7 +125,7 @@ require __DIR__ . '/../_carregar.php';
           <option value="DESCARTE_VENCIMENTO">Descarte por vencimento</option>
         </select></label>
         <button type="submit" class="botao-principal">Filtrar</button>
-        <button type="button" class="botao-simples" id="btn-exportar">Exportar CSV</button>
+        <button type="button" class="botao-simples" id="btn-exportar">Exportar para Excel</button>
       </form>
       <div class="cartao sem-padding"><div id="tabela-historico"></div></div>
       <div class="paginacao" id="pag-historico"></div>
