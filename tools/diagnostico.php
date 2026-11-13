@@ -14,7 +14,7 @@ linha('Extensao mbstring', extension_loaded('mbstring') ? 'sim' : 'nao');
 linha('Pasta desta pagina', __DIR__);
 
 $base = null;
-$candidatos = array(__DIR__ . '/../../estoque_app', __DIR__ . '/..');
+$candidatos = array(__DIR__ . '/app', __DIR__ . '/../../estoque_app', __DIR__ . '/../../../estoque_app', __DIR__ . '/..');
 foreach ($candidatos as $c) {
     $achou = is_file($c . '/src/bootstrap.php');
     $real = realpath($c);

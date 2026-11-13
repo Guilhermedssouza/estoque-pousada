@@ -20,6 +20,7 @@ ini_set('display_startup_errors', '0');
 ini_set('log_errors', '1');
 
 $bases = [
+    __DIR__ . '/app',                   // pacote de pasta única: estoque/app/ (protegida por .htaccess)
     __DIR__ . '/../../estoque_app',     // servidor: ~/estoque_app e ~/public_html/estoque
     __DIR__ . '/../../../estoque_app',  // servidor com uma pasta a mais (domínio dentro de public_html)
     __DIR__ . '/..',                    // repositório / desenvolvimento
