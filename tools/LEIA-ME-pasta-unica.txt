@@ -1,24 +1,36 @@
-CONTROLE DE ESTOQUE DA POUSADA - SUBIR UMA VEZ SO
+CONTROLE DE ESTOQUE DA POUSADA - UM ZIP SO
 
 O QUE TEM AQUI
-  documentacao\                    -> guias e explicacoes (o DEPLOY.md descreve a instalacao com a
-                                      pasta privada separada; para ESTE pacote siga so este LEIA-ME)
-  extras\                          -> teste_trigger_hostgator.sql (opcional, protecao extra do historico)
-  1-INSTALAR_BANCO_COMPLETO.sql   -> vai no phpMyAdmin (aba Importar)
-  estoque\                         -> a pasta inteira vai para dentro do public_html
+  estoque\                          -> o site inteiro (vai para dentro do public_html)
+  1-INSTALAR_E_ZERAR_BANCO.sql      -> vai no phpMyAdmin (aba Importar). Instala o banco e ZERA o historico de teste.
+  documentacao\                     -> guias e explicacoes
+  extras\                           -> INSTALAR_SEM_ZERAR.sql e teste do trigger (opcionais)
 
-ORDEM
+JA TENHO O SISTEMA NO AR E SO QUERO ATUALIZAR E ZERAR OS DADOS DE TESTE
+  1. Envie o zip para public_html e use "Extrair", aceitando substituir.
+     Seu config.php (senha do banco) NAO esta no zip, entao NAO e apagado.
+  2. phpMyAdmin > clique no nome do banco > Importar > 1-INSTALAR_E_ZERAR_BANCO.sql.
+     No fim ele mostra a contagem: movimentacoes 0, lotes 0, produtos 195.
+  3. Pronto. Entre no painel: tudo zerado, com os 195 produtos.
+
+PRIMEIRA INSTALACAO (NUNCA INSTALEI)
   1. Painel da hospedagem: criar o banco e o usuario do banco.
      Anote o nome COMPLETO do banco e do usuario (com o prefixo da conta).
-  2. phpMyAdmin: clicar no nome do banco > Importar > 1-INSTALAR_BANCO_COMPLETO.sql
-  3. Gerenciador de Arquivos: enviar a pasta "estoque" para dentro do public_html.
-  4. Abrir o arquivo estoque\app\config.php (botao Editar) e trocar os 3 textos
-     em maiusculas pelo nome do banco, o usuario e a senha. Salvar.
+  2. phpMyAdmin: clicar no nome do banco > Importar > 1-INSTALAR_E_ZERAR_BANCO.sql
+  3. Enviar a pasta "estoque" para dentro do public_html (envie o zip e use Extrair).
+  4. Em estoque\app, copie config.example.php para config.php (Copiar, depois renomear),
+     abra o config.php (Editar) e troque os 3 textos em maiusculas pelo nome do banco,
+     o usuario e a senha. Salvar.
   5. Abrir seudominio/estoque/diagnostico.php. Tudo tem que aparecer "ok".
      Depois APAGAR o diagnostico.php.
   6. Abrir seudominio/estoque/admin/instalar.php, criar o administrador
      e DEPOIS APAGAR o instalar.php.
   7. Cadastrar os funcionarios no painel.
 
-SE DER ERRO 500: rode o diagnostico.php (passo 5) e me mande a captura de tela.
+ATENCAO
+  O 1-INSTALAR_E_ZERAR_BANCO.sql APAGA TODO O HISTORICO. Rode so antes de liberar
+  para os funcionarios. Depois que o uso real comecar, para reinstalar sem apagar
+  use extras\INSTALAR_SEM_ZERAR.sql.
+
+SE DER ERRO 500: rode o diagnostico.php e me mande a captura de tela.
 Confirme na hospedagem que o PHP esta na versao 8.3 ou mais nova.
