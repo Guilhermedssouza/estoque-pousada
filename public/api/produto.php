@@ -1,10 +1,11 @@
 <?php
-/** GET ?id=: saldo disponível, lotes e situação de vencimento do produto. */
+/** GET ?id=: dados do produto e aviso de vencido (sem quantidades). */
 declare(strict_types=1);
 
 require __DIR__ . '/../_carregar.php';
 
 use Estoque\Http;
+use Estoque\VisaoFuncionario;
 
 Http::exigirMetodo('GET');
 
@@ -17,5 +18,6 @@ Http::executar(static function () use ($ESTOQUE): array {
         throw new Estoque\ErroDeValidacao('Produto inválido.', 'produto_invalido');
     }
 
-    return $ESTOQUE->situacao($id);
+    // Sem quantidades: só o administrador vê saldo.
+    return VisaoFuncionario::situacao($ESTOQUE->situacao($id));
 });

@@ -14,7 +14,7 @@ require __DIR__ . '/_carregar.php';
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icone.svg">
-<link rel="stylesheet" href="assets/style.css?v=1">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 
@@ -53,12 +53,10 @@ require __DIR__ . '/_carregar.php';
     <div class="cartao-produto">
       <strong id="acao-produto"></strong>
       <div class="cartao-linha">
-        <span class="saldo">Disponível: <b id="acao-saldo"></b></span>
         <span class="saldo" id="acao-categoria"></span>
       </div>
       <span id="acao-aviso" class="aviso" hidden></span>
     </div>
-    <ul class="lotes" id="acao-lotes" hidden></ul>
     <div class="acoes">
       <button type="button" class="grandao entrada" data-tipo="ENTRADA">
         <span class="sinal">+</span> ENTRADA
@@ -107,6 +105,6 @@ require __DIR__ . '/_carregar.php';
 <div class="aviso-erro" id="erro" role="alert" hidden></div>
 <div class="carregando" id="carregando" hidden aria-live="polite">Aguarde...</div>
 
-<script src="assets/app.js?v=1"></script>
+<script src="assets/app.js?v=2"></script>
 </body>
 </html>

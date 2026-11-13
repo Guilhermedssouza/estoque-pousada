@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../_carregar.php';
 
 use Estoque\Http;
+use Estoque\VisaoFuncionario;
 
 Http::exigirMetodo('GET');
 
@@ -26,7 +27,7 @@ Http::executar(static function () use ($REPO, $RELOGIO): array {
 
     return [
         'categorias' => $REPO->categorias(),
-        'produtos'   => $resultado['produtos'],
+        'produtos'   => VisaoFuncionario::produtos($resultado),
         // true quando havia mais produtos do que coube: a tela avisa, para o
         // funcionário não achar que o produto sumiu do sistema.
         'cortou'     => $resultado['cortou'],

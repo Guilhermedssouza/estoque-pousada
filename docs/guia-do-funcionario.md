@@ -28,7 +28,7 @@ Seis toques, e acabou.
 
 **Você não escolhe o lote.** Na saída, o sistema tira sempre do que **vence primeiro**. Então pegue na prateleira o que vence antes — é assim que o sistema está contando.
 
-**O sistema não deixa tirar mais do que tem.** Se der "Saldo insuficiente", confira a prateleira. Se tiver produto lá que o sistema não está vendo, avise o responsável: alguma entrada não foi registrada.
+**O sistema não deixa tirar mais do que tem.** Você não vê quanto tem no estoque: só o responsável vê. Se a saída for recusada ("Não foi possível registrar essa saída"), confira a prateleira. Se tiver produto lá, avise o responsável: alguma entrada pode não ter sido registrada.
 
 **Produto vencido não sai pela sua tela.** Ele aparece com aviso vermelho, mas só o responsável dá baixa. Separe o produto e avise.
 

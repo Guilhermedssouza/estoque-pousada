@@ -17,7 +17,9 @@ declare(strict_types=1);
 require __DIR__ . '/../_carregar.php';
 
 use Estoque\ErroDeValidacao;
+use Estoque\ErroDeNegocio;
 use Estoque\Http;
+use Estoque\VisaoFuncionario;
 
 Http::exigirMetodo('POST');
 Http::exigirCsrf();
@@ -39,6 +41,7 @@ Http::executar(static function () use ($ESTOQUE): array {
         throw new ErroDeValidacao('Identificador da operação inválido.', 'chave_invalida');
     }
 
+    try {
     $resultado = match ($tipo) {
         'ENTRADA' => $ESTOQUE->registrarEntrada(
             $produtoId,
@@ -65,6 +68,13 @@ Http::executar(static function () use ($ESTOQUE): array {
         // estoque vencido sem o responsável saber.
         default => throw new ErroDeValidacao('Tipo de movimentação inválido.', 'tipo_invalido'),
     };
+    } catch (ErroDeNegocio $e) {
+        // A recusa por saldo não pode revelar quanto tem: só o admin vê isso.
+        if ($e->codigo() === 'saldo_insuficiente') {
+            throw new ErroDeNegocio(VisaoFuncionario::MENSAGEM_RECUSA, 'saldo_insuficiente');
+        }
+        throw $e;
+    }
 
-    return ['movimentacao' => $resultado];
+    return ['movimentacao' => VisaoFuncionario::movimentacao($resultado)];
 });

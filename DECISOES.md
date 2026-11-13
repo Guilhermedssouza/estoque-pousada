@@ -179,3 +179,9 @@ Teste de carga com 195 produtos, 1080 lotes e 5400 movimentações (cerca de doi
 4. Corrigir as 27 unidades duvidosas ANTES da virada
 5. Data da virada e quem faz a contagem
 6. A revisão de segurança independente (etapa 6)
+
+## 13/11/2026 - Funcionário não vê quantidade de estoque
+- Decisão do dono: só o administrador vê saldo. O funcionário vê nome, categoria, unidade e, quando existe, o aviso "tem vencido".
+- Feito: `src/VisaoFuncionario.php` (lista branca) usada por `api/produtos.php`, `produto.php` e `movimentacao.php`. A recusa por saldo vira mensagem genérica, sem número. Tela do celular sem "Disponível", sem tabela de lotes e sem "Saldo agora". O serviço continua devolvendo tudo (o painel admin e os testes usam). Cache do celular subiu para v2.
+- Teste: `VisaoFuncionarioTest` varre as respostas atrás de chaves de saldo/lote.
+- Limite que continua: tentar uma saída e ser recusado ainda diz que não há o suficiente. Não dá para evitar sem deixar o funcionário retirar mais do que existe. Tentativas recusadas não são registradas no log (pendência opcional, caso o dono queira ver quem tenta tirar sem saldo).

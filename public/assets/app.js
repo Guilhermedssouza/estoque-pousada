@@ -265,18 +265,13 @@
       texto.appendChild(nome);
       texto.appendChild(det);
 
-      // O saldo aparece aqui para o funcionário não precisar abrir produto
-      // por produto só para ver quanto tem.
+      // Sem saldo: quantidade em estoque só o administrador vê.
       var valor = document.createElement('span');
       valor.className = 'item-valor';
-      var saldo = document.createElement('span');
-      saldo.className = 'item-saldo' + (prod.disponivel_mil > 0 ? '' : ' zero');
-      saldo.textContent = prod.disponivel + ' ' + prod.unidade_sigla;
-      valor.appendChild(saldo);
-      if (prod.vencido_mil > 0) {
+      if (prod.tem_vencido) {
         var venc = document.createElement('span');
         venc.className = 'item-vencido';
-        venc.textContent = prod.vencido + ' vencido';
+        venc.textContent = 'tem vencido';
         valor.appendChild(venc);
       }
 
@@ -293,65 +288,19 @@
     api('api/produto.php?id=' + encodeURIComponent(id))
       .then(function (d) {
         S.produto = d.produto;
-        S.produto.disponivel = d.disponivel;
-        S.produto.vencido = d.vencido_em_estoque;
         $('acao-produto').textContent = d.produto.nome;
-        $('acao-saldo').textContent = d.disponivel;
         $('acao-categoria').textContent = d.produto.categoria;
 
-        var temVencido = d.lotes_vencidos.length > 0;
+        var temVencido = d.tem_vencido === true;
         var aviso = $('acao-aviso');
         aviso.hidden = !temVencido;
         if (temVencido) {
-          aviso.textContent = d.vencido_em_estoque + ' vencido no estoque. Avise o responsável para dar baixa.';
+          aviso.textContent = 'Tem produto vencido aqui. Avise o responsável para dar baixa.';
         }
 
-        desenharLotes(d);
         ir('tela-acao');
       })
       .catch(function (e) { mostrarErro(e.erro || 'Não consegui abrir o produto.'); });
-  }
-
-  /**
-   * Lotes do produto. O funcionário não escolhe lote (o sistema tira do que
-   * vence primeiro), mas ver as datas evita a pergunta "quanto desse aqui
-   * ainda dá para usar".
-   */
-  function desenharLotes(d) {
-    var ul = $('acao-lotes');
-    ul.textContent = '';
-
-    var linhas = [];
-    d.lotes_vencidos.forEach(function (l) { linhas.push({ l: l, venceu: true }); });
-    d.lotes.forEach(function (l, i) { linhas.push({ l: l, venceu: false, proximo: i === 0 }); });
-
-    // Produto sem validade tem um lote só, sem data: não vale a tabela.
-    var semData = linhas.length === 0 || (linhas.length === 1 && !linhas[0].l.validade);
-    ul.hidden = semData;
-    if (semData) { return; }
-
-    var cab = document.createElement('li');
-    cab.className = 'cabecalho';
-    var c1 = document.createElement('span');
-    c1.textContent = 'Vence em';
-    var c2 = document.createElement('span');
-    c2.textContent = 'Quantidade';
-    cab.appendChild(c1);
-    cab.appendChild(c2);
-    ul.appendChild(cab);
-
-    linhas.forEach(function (linha) {
-      var li = document.createElement('li');
-      li.className = linha.venceu ? 'venceu' : (linha.proximo ? 'proximo' : '');
-      var data = document.createElement('span');
-      data.textContent = (linha.venceu ? 'venceu ' : '') + dataBr(linha.l.validade);
-      var qtd = document.createElement('span');
-      qtd.className = 'qtd';
-      qtd.textContent = linha.l.saldo + ' ' + d.produto.unidade;
-      li.appendChild(data);
-      li.appendChild(qtd);
-      ul.appendChild(li);
-    });
   }
 
   function escolherTipo(tipo) {
@@ -457,7 +406,7 @@
         $('ok-titulo').textContent = d.repetido ? 'Já estava registrado' : 'Registrado';
         $('ok-detalhe').textContent = d.repetido
           ? 'Essa operação já tinha sido gravada. Nada foi duplicado.'
-          : (m.quantidade || '') + ' de ' + S.produto.nome + '. Saldo agora: ' + (m.saldo_depois || '-') + '.';
+          : (m.quantidade || '') + ' de ' + S.produto.nome + '.';
         ir('tela-ok');
       })
       .catch(function (e) {
