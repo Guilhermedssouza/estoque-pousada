@@ -26,7 +26,11 @@ No cPanel, em "Bancos de Dados MySQL":
 
 ## Passo 2 — Criar as tabelas
 
-No phpMyAdmin, selecione o banco na coluna da esquerda e abra a aba **SQL**. Rode **um arquivo de cada vez**, nesta ordem:
+**Atalho: um arquivo só.** `sql/INSTALAR_BANCO_COMPLETO.sql` contém tudo abaixo (001, 002, 005, 003 e, por último, 004). Importe pela aba **Importar** com o banco selecionado. Se o erro vier só na última parte (trigger), as tabelas e os 195 produtos já estão aplicados: siga para o passo 4 e me mande o número do erro. O arquivo é gerado por `tools/gerar_sql_unico.py` e foi testado rodando duas vezes seguidas.
+
+Sem o atalho, rode **um arquivo de cada vez**, como abaixo.
+
+No phpMyAdmin, selecione o banco na coluna da esquerda e abra a aba **SQL**. Ordem:
 
 | Ordem | Arquivo | O que faz |
 |---|---|---|
