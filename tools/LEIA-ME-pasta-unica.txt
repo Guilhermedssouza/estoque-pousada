@@ -1,6 +1,9 @@
 CONTROLE DE ESTOQUE DA POUSADA - SUBIR UMA VEZ SO
 
 O QUE TEM AQUI
+  documentacao\                    -> guias e explicacoes (o DEPLOY.md descreve a instalacao com a
+                                      pasta privada separada; para ESTE pacote siga so este LEIA-ME)
+  extras\                          -> teste_trigger_hostgator.sql (opcional, protecao extra do historico)
   1-INSTALAR_BANCO_COMPLETO.sql   -> vai no phpMyAdmin (aba Importar)
   estoque\                         -> a pasta inteira vai para dentro do public_html
 

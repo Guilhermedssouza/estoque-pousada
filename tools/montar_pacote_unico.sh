@@ -7,8 +7,8 @@
 set -euo pipefail
 SAIDA="${1:?informe a pasta de saida}"
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
-PKG="$SAIDA/estoque-pousada-pasta-unica"
-rm -rf "$PKG" "$SAIDA/estoque-pousada-pasta-unica.zip"
+PKG="$SAIDA/estoque-pousada-completo"
+rm -rf "$PKG" "$SAIDA/estoque-pousada-completo.zip"
 mkdir -p "$PKG/estoque/app"
 cp -a "$RAIZ/public/." "$PKG/estoque/"
 cp -a "$RAIZ/src" "$PKG/estoque/app/"
@@ -26,5 +26,9 @@ cat > "$PKG/estoque/app/.htaccess" <<'HT'
 HT
 python3 -I "$RAIZ/tools/gerar_sql_unico.py" "$PKG/1-INSTALAR_BANCO_COMPLETO.sql" >/dev/null
 cp "$RAIZ/tools/LEIA-ME-pasta-unica.txt" "$PKG/LEIA-ME.txt"
-( cd "$SAIDA" && zip -qr estoque-pousada-pasta-unica.zip estoque-pousada-pasta-unica )
-echo "$SAIDA/estoque-pousada-pasta-unica.zip"
+mkdir -p "$PKG/documentacao" "$PKG/extras"
+cp "$RAIZ/DEPLOY.md" "$RAIZ/DECISOES.md" "$RAIZ/README.md" "$PKG/documentacao/"
+cp "$RAIZ/docs/dicionario-de-dados.md" "$RAIZ/docs/conferencia-catalogo.md" "$RAIZ/docs/guia-do-funcionario.md" "$RAIZ/docs/guia-do-responsavel.md" "$PKG/documentacao/"
+cp "$RAIZ/sql/teste_trigger_hostgator.sql" "$PKG/extras/teste_trigger_hostgator.sql"
+( cd "$SAIDA" && zip -qr estoque-pousada-completo.zip estoque-pousada-completo )
+echo "$SAIDA/estoque-pousada-completo.zip"
