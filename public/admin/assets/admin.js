@@ -485,9 +485,30 @@
     });
   }
 
+  /** Abas por categoria na tela de produtos, com a contagem de produtos de cada uma. */
+  function desenharAbasCategoria() {
+    var alvo = $('abas-categoria');
+    alvo.textContent = '';
+    var contagem = {};
+    S.produtos.forEach(function (p) { contagem[p.categoria_id] = (contagem[p.categoria_id] || 0) + 1; });
+    var cats = [{ id: null, nome: 'Todas', n: S.produtos.length }].concat(
+      (cacheProdutos.categorias || []).map(function (c) { return { id: c.id, nome: c.nome, n: contagem[c.id] || 0 }; })
+    );
+    cats.forEach(function (c) {
+      var b = el('button', 'aba-cat', c.nome + ' (' + c.n + ')');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String((S.categoriaAba || null) === c.id));
+      b.addEventListener('click', function () { S.categoriaAba = c.id; desenharProdutos(); });
+      alvo.appendChild(b);
+    });
+  }
+
   function desenharProdutos() {
     var termo = ($('busca-produto').value || '').trim().toLowerCase();
+    desenharAbasCategoria();
     var lista = S.produtos.filter(function (p) {
+      if (S.categoriaAba && p.categoria_id !== S.categoriaAba) { return false; }
       return termo === '' || p.nome.toLowerCase().indexOf(termo) !== -1 || p.codigo.indexOf(termo) !== -1;
     });
 

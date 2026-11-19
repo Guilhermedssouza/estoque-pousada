@@ -14,7 +14,7 @@ require __DIR__ . '/_carregar.php';
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icone.svg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 
@@ -44,7 +44,7 @@ require __DIR__ . '/_carregar.php';
     <h1>Qual produto?</h1>
     <input type="search" id="busca" class="busca" placeholder="Digite o nome" autocomplete="off"
            enterkeyhint="search" aria-label="Buscar produto pelo nome">
-    <div class="filtros" id="filtros"></div>
+    <div class="filtros" id="filtros" role="tablist" aria-label="Categorias"></div>
     <div class="lista" id="lista-produtos"></div>
   </section>
 
@@ -105,6 +105,6 @@ require __DIR__ . '/_carregar.php';
 <div class="aviso-erro" id="erro" role="alert" hidden></div>
 <div class="carregando" id="carregando" hidden aria-live="polite">Aguarde...</div>
 
-<script src="assets/app.js?v=2"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>

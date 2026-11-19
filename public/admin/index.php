@@ -97,6 +97,7 @@ require __DIR__ . '/../_carregar.php';
         <input type="search" id="busca-produto" class="campo" placeholder="Buscar produto">
         <button type="button" class="botao-principal" id="btn-novo-produto">Novo produto</button>
       </div>
+      <div class="abas-categoria" id="abas-categoria" role="tablist" aria-label="Categorias"></div>
       <div class="cartao sem-padding"><div id="tabela-produtos"></div></div>
     </section>
 

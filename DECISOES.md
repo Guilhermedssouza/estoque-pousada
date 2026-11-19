@@ -185,3 +185,9 @@ Teste de carga com 195 produtos, 1080 lotes e 5400 movimentações (cerca de doi
 - Feito: `src/VisaoFuncionario.php` (lista branca) usada por `api/produtos.php`, `produto.php` e `movimentacao.php`. A recusa por saldo vira mensagem genérica, sem número. Tela do celular sem "Disponível", sem tabela de lotes e sem "Saldo agora". O serviço continua devolvendo tudo (o painel admin e os testes usam). Cache do celular subiu para v2.
 - Teste: `VisaoFuncionarioTest` varre as respostas atrás de chaves de saldo/lote.
 - Limite que continua: tentar uma saída e ser recusado ainda diz que não há o suficiente. Não dá para evitar sem deixar o funcionário retirar mais do que existe. Tentativas recusadas não são registradas no log (pendência opcional, caso o dono queira ver quem tenta tirar sem saldo).
+
+## 19/11/2026 - Abas por categoria
+- Celular: o filtro em chips virou barra de abas (Todas, DISPENSA, GELADEIRA / FREEZER, LIMPEZA), de largura total, 52px de altura, as 4 cabem em 360px. Mais de ~4 categorias passam a rolar na horizontal.
+- Painel admin, tela Produtos: abas por categoria com contagem de produtos de cada uma.
+- Categorias continuam as 3 da planilha. Se o dono quiser outras (ex.: separar Leites), é cadastro no painel, sem mudar código.
+- Cache do celular subiu para v3.

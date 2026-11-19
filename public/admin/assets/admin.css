@@ -343,3 +343,12 @@ figcaption { margin-bottom: 8px; }
   .conteudo { padding: 12px; }
   .tabela th, .tabela td { padding: 7px 8px; }
 }
+
+/* Abas de categoria na tela de produtos */
+.abas-categoria { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 2px solid var(--borda); }
+.aba-cat {
+  min-height: 42px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  background: transparent; color: var(--tinta-fraca); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.aba-cat:hover { background: var(--verde-claro); }
+.aba-cat[aria-selected="true"] { color: var(--verde); border-bottom-color: var(--verde); background: var(--verde-claro); }

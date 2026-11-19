@@ -7,8 +7,8 @@
  */
 'use strict';
 
-var CACHE = 'estoque-casca-v2';
-var CASCA = ['./', './index.php', './assets/style.css?v=2', './assets/app.js?v=2', './assets/icone.svg', './manifest.webmanifest'];
+var CACHE = 'estoque-casca-v3';
+var CASCA = ['./', './index.php', './assets/style.css?v=3', './assets/app.js?v=3', './assets/icone.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CASCA); }).then(function () { return self.skipWaiting(); }));
