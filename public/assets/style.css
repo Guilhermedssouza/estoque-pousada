@@ -172,34 +172,24 @@ h1 {
 
 .busca:focus { outline: 2px solid var(--verde); outline-offset: 1px; border-color: var(--verde); }
 
-/* Abas de categoria: dividem a largura toda (Todas + 3 categorias cabem em
-   360px, com o nome longo em duas linhas). Passando de uns 4, a barra rola. */
-.filtros {
-  display: flex;
-  margin-bottom: 8px;
-  border-bottom: 2px solid var(--borda);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.filtros::-webkit-scrollbar { display: none; }
+/* Quebra linha em vez de rolar na horizontal: com rolagem, a terceira
+   categoria ficava fora da tela e sem nenhuma pista de que existia. */
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 8px; }
 
-.aba {
-  flex: 1 1 0;
-  min-width: 76px;
-  min-height: 52px;
-  padding: 0 6px;
-  line-height: 1.15;
-  border: 0;
-  border-bottom: 4px solid transparent;
-  margin-bottom: -2px;
-  background: transparent;
-  color: var(--tinta-fraca);
+.chip {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--papel);
+  color: var(--tinta);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.aba[aria-selected="true"] { color: var(--verde); border-bottom-color: var(--verde); background: var(--verde-claro); }
+.chip[aria-pressed="true"] { background: var(--verde); color: #fff; border-color: var(--verde); }
 
 /* -------------------------------------------------------- botões ação */
 

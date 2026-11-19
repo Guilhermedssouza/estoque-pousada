@@ -245,7 +245,10 @@
 
   function tabela(colunas, linhas, montarLinha, vazio) {
     var caixa = el('div', 'rolagem');
-    if (!linhas.length) {
+    var temFiltro = colunas.some(function (c) { return c.filtro; });
+    // Com filtro ativo a tabela precisa manter o cabeçalho mesmo sem linhas,
+    // senão o filtro some junto e não dá para limpá-lo.
+    if (!linhas.length && !temFiltro) {
       caixa.appendChild(el('p', 'vazio', vazio || 'Nada aqui.'));
       return caixa;
     }
@@ -253,16 +256,68 @@
     var thead = el('thead');
     var tr = el('tr');
     colunas.forEach(function (c) {
-      var th = el('th', c.classe || null, c.titulo);
+      var th = c.filtro ? cabecalhoComFiltro(c) : el('th', c.classe || null, c.titulo);
       tr.appendChild(th);
     });
     thead.appendChild(tr);
     t.appendChild(thead);
     var tbody = el('tbody');
     linhas.forEach(function (l) { tbody.appendChild(montarLinha(l)); });
+    if (!linhas.length) {
+      var vz = el('tr');
+      var cel = el('td', 'vazio', vazio || 'Nada aqui.');
+      cel.colSpan = colunas.length;
+      vz.appendChild(cel);
+      tbody.appendChild(vz);
+    }
     t.appendChild(tbody);
     caixa.appendChild(t);
     return caixa;
+  }
+
+  /**
+   * Cabeçalho de coluna com filtro (clique em "Categoria ▾" e escolha).
+   * c.filtro = { opcoes: [{valor, rotulo}], atual: valor|null, aoEscolher(valor) }
+   */
+  function cabecalhoComFiltro(c) {
+    var f = c.filtro;
+    var th = el('th', 'th-filtro');
+    var ativo = f.atual !== null && f.atual !== undefined;
+    var btn = el('button', 'btn-filtro' + (ativo ? ' ativo' : ''), c.titulo + ' ▾');
+    btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    var menu = el('div', 'menu-filtro');
+    menu.hidden = true;
+    menu.setAttribute('role', 'listbox');
+
+    function fechar() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', fora, true);
+    }
+    function fora(ev) { if (!th.contains(ev.target)) { fechar(); } }
+
+    [{ valor: null, rotulo: 'Todas' }].concat(f.opcoes).forEach(function (o) {
+      var marcado = (f.atual === undefined ? null : f.atual) === o.valor;
+      var item = el('button', 'item-filtro' + (marcado ? ' marcado' : ''), (marcado ? '✓ ' : '') + o.rotulo);
+      item.type = 'button';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(marcado));
+      item.addEventListener('click', function () { fechar(); f.aoEscolher(o.valor); });
+      menu.appendChild(item);
+    });
+
+    btn.addEventListener('click', function () {
+      if (menu.hidden) {
+        menu.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        document.addEventListener('click', fora, true);
+      } else { fechar(); }
+    });
+    th.appendChild(btn);
+    th.appendChild(menu);
+    return th;
   }
 
   function td(texto, classe) { return el('td', classe || null, texto); }
@@ -485,37 +540,23 @@
     });
   }
 
-  /** Abas por categoria na tela de produtos, com a contagem de produtos de cada uma. */
-  function desenharAbasCategoria() {
-    var alvo = $('abas-categoria');
-    alvo.textContent = '';
-    var contagem = {};
-    S.produtos.forEach(function (p) { contagem[p.categoria_id] = (contagem[p.categoria_id] || 0) + 1; });
-    var cats = [{ id: null, nome: 'Todas', n: S.produtos.length }].concat(
-      (cacheProdutos.categorias || []).map(function (c) { return { id: c.id, nome: c.nome, n: contagem[c.id] || 0 }; })
-    );
-    cats.forEach(function (c) {
-      var b = el('button', 'aba-cat', c.nome + ' (' + c.n + ')');
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String((S.categoriaAba || null) === c.id));
-      b.addEventListener('click', function () { S.categoriaAba = c.id; desenharProdutos(); });
-      alvo.appendChild(b);
-    });
-  }
-
   function desenharProdutos() {
     var termo = ($('busca-produto').value || '').trim().toLowerCase();
-    desenharAbasCategoria();
     var lista = S.produtos.filter(function (p) {
-      if (S.categoriaAba && p.categoria_id !== S.categoriaAba) { return false; }
+      if (S.categoriaFiltro && p.categoria_id !== S.categoriaFiltro) { return false; }
       return termo === '' || p.nome.toLowerCase().indexOf(termo) !== -1 || p.codigo.indexOf(termo) !== -1;
     });
 
     var alvo = $('tabela-produtos');
     alvo.textContent = '';
     alvo.appendChild(tabela(
-      [{ titulo: 'Código' }, { titulo: 'Produto' }, { titulo: 'Categoria' }, { titulo: 'Un.' },
+      [{ titulo: 'Código' }, { titulo: 'Produto' },
+       { titulo: 'Categoria', filtro: {
+           opcoes: (cacheProdutos.categorias || []).map(function (c) { return { valor: c.id, rotulo: c.nome }; }),
+           atual: S.categoriaFiltro || null,
+           aoEscolher: function (v) { S.categoriaFiltro = v; desenharProdutos(); }
+         } },
+       { titulo: 'Un.' },
        { titulo: 'Validade' }, { titulo: 'Disponível', classe: 'num' }, { titulo: 'Mínimo', classe: 'num' },
        { titulo: '', classe: 'acao-celula' }],
       lista,

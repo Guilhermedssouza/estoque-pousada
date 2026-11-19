@@ -216,14 +216,13 @@
     todas.forEach(function (c) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'aba';
-      b.setAttribute('role', 'tab');
+      b.className = 'chip';
       b.textContent = c.nome;
-      b.setAttribute('aria-selected', String(S.categoria === c.id));
+      b.setAttribute('aria-pressed', String(S.categoria === c.id));
       b.addEventListener('click', function () {
         S.categoria = c.id;
-        Array.prototype.forEach.call(alvo.children, function (o) { o.setAttribute('aria-selected', 'false'); });
-        b.setAttribute('aria-selected', 'true');
+        Array.prototype.forEach.call(alvo.children, function (o) { o.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
         buscarProdutos($('busca').value);
       });
       alvo.appendChild(b);

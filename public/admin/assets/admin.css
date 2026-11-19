@@ -344,11 +344,20 @@ figcaption { margin-bottom: 8px; }
   .tabela th, .tabela td { padding: 7px 8px; }
 }
 
-/* Abas de categoria na tela de produtos */
-.abas-categoria { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 2px solid var(--borda); }
-.aba-cat {
-  min-height: 42px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
-  background: transparent; color: var(--tinta-fraca); font-size: 14px; font-weight: 700; cursor: pointer;
+/* Filtro no cabeçalho da coluna (ex.: Categoria) */
+.th-filtro { position: relative; }
+.btn-filtro {
+  font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; color: inherit;
+  background: transparent; border: 1px dashed var(--borda); border-radius: 6px; padding: 4px 8px; cursor: pointer;
 }
-.aba-cat:hover { background: var(--verde-claro); }
-.aba-cat[aria-selected="true"] { color: var(--verde); border-bottom-color: var(--verde); background: var(--verde-claro); }
+.btn-filtro:hover { background: #fff; }
+.btn-filtro.ativo { background: var(--verde); color: #fff; border: 1px solid var(--verde); }
+.menu-filtro {
+  position: absolute; top: 100%; left: 0; z-index: 20; min-width: 220px; margin-top: 4px; padding: 4px;
+  background: #fff; border: 1px solid var(--borda); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.15);
+  display: flex; flex-direction: column; text-transform: none; letter-spacing: 0;
+}
+.menu-filtro[hidden] { display: none; }
+.item-filtro { text-align: left; font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta, #111); background: transparent; border: 0; border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.item-filtro:hover { background: var(--verde-claro); }
+.item-filtro.marcado { color: var(--verde); font-weight: 700; }
