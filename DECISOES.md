@@ -275,3 +275,21 @@ Requisito 12 (recusar data vencida, confirmar data longe demais) só porque
   confirmação (409), confirmando com a mesma chave grava, produto sem
   controle de validade aceita sem data. As 65 suítes PHPUnit continuam
   passando (nenhuma mudança na camada de serviço).
+
+### Ajuste pedido de novo: entrada nova mesmo quando o produto já tem lote
+Dono confirmou que quer lançar lote novo com validade pelo painel mesmo
+quando o produto já tem estoque (ex.: chegou mais um lote de validade
+diferente), não só no caso de produto zerado.
+- `api/admin/estoque_inicial.php` virou **`api/admin/entrada.php`**: o
+  servidor decide o tipo da movimentação olhando o banco NA HORA de
+  gravar (ESTOQUE_INICIAL se o produto não tem nenhum lote, ENTRADA se já
+  tem) — não confia no que o navegador viu quando abriu a gaveta, que
+  pode estar desatualizado.
+- Botão "Nova entrada" na tela Produtos, sempre disponível, ao lado de
+  "Editar" e "Ajustar". Mesma validação de data de sempre.
+- "Ajustar" continua só para corrigir quantidade de lote que já existe;
+  se o produto não tiver nenhum lote, cai automaticamente em "Nova
+  entrada" (mesma tela, não precisa decidir qual botão apertar).
+- Testado via curl: produto sem lote grava ESTOQUE_INICIAL; produto que
+  já tinha lote, com validade diferente, grava ENTRADA e cria um
+  segundo lote ao lado do primeiro. As 65 suítes continuam passando.

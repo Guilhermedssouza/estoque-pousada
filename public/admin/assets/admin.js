@@ -582,6 +582,10 @@
         ba.type = 'button';
         ba.addEventListener('click', function () { abrirAjuste(p); });
         ca.appendChild(ba);
+        var be = el('button', 'botao-simples', 'Nova entrada');
+        be.type = 'button';
+        be.addEventListener('click', function () { abrirNovaEntrada(p); });
+        ca.appendChild(be);
         tr.appendChild(ca);
         return tr;
       },
@@ -598,7 +602,7 @@
     api('../api/admin/lotes.php?produto_id=' + p.id).then(function (d) {
       var lotes = (d.lotes || []).concat(d.lotes_vencidos || []);
       if (lotes.length === 0) {
-        abrirEstoqueInicial(p);
+        abrirNovaEntrada(p);
         return;
       }
 
@@ -645,11 +649,19 @@
    * de data que a tela do funcionário usa (recusa vencida, confirma se
    * longe demais), nunca um atalho sem checagem só por ser o painel.
    */
-  function abrirEstoqueInicial(p) {
+  /**
+   * Lança uma entrada pelo painel — primeiro lote (sem nenhum ainda) ou
+   * mais um lote num produto que já tem estoque, com validade igual ou
+   * diferente dos outros. O tipo (Estoque inicial x Entrada) quem decide é
+   * o servidor, pelo que já existe no banco na hora de gravar — o
+   * navegador não escolhe isso. Mesma validação de data da tela do
+   * funcionário: recusa vencida, confirma se longe demais.
+   */
+  function abrirNovaEntrada(p) {
     var chave = uuid();
 
     function enviar(dados, confirmado) {
-      return api('../api/admin/estoque_inicial.php', {
+      return api('../api/admin/entrada.php', {
         method: 'POST',
         corpo: {
           produto_id: p.id,
@@ -667,13 +679,12 @@
       campos.push({ nome: 'validade', rotulo: 'Validade do lote', tipo: 'date', obrigatorio: true });
     }
     campos.push(
-      { nome: 'quantidade', rotulo: 'Quantidade (' + p.unidade_sigla + ')', obrigatorio: true, inputmode: 'decimal',
-        ajuda: '"' + p.nome + '" ainda não tem nenhum lote. Isto lança o primeiro, como Estoque inicial.' },
+      { nome: 'quantidade', rotulo: 'Quantidade (' + p.unidade_sigla + ')', obrigatorio: true, inputmode: 'decimal' },
       { nome: 'observacao', rotulo: 'Observação (opcional)' }
     );
 
     abrirGaveta(
-      'Lançar estoque inicial — ' + p.nome,
+      'Nova entrada — ' + p.nome,
       campos,
       function (dados) {
         return enviar(dados, false).catch(function (e) {
@@ -685,11 +696,11 @@
           }
           throw e;
         }).then(function (r) {
-          ok('Estoque inicial lançado: ' + r.movimentacao.quantidade + ' de ' + p.nome + '.');
+          ok('Entrada lançada: ' + r.movimentacao.quantidade + ' de ' + p.nome + '.');
           return carregarProdutos();
         });
       },
-      'Lançar estoque inicial'
+      'Lançar entrada'
     );
   }
 
