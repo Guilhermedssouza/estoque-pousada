@@ -12,7 +12,7 @@ require __DIR__ . '/../_carregar.php';
 <meta name="theme-color" content="#0f6b55">
 <title>Painel — Estoque da Pousada</title>
 <link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/admin.css?v=3">
+<link rel="stylesheet" href="assets/admin.css?v=4">
 </head>
 <body>
 
@@ -161,6 +161,6 @@ require __DIR__ . '/../_carregar.php';
 <div class="aviso-ok-flutuante" id="ok" role="status" hidden></div>
 <div class="carregando" id="carregando" hidden>Carregando...</div>
 
-<script src="assets/admin.js?v=3"></script>
+<script src="assets/admin.js?v=4"></script>
 </body>
 </html>

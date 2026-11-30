@@ -254,3 +254,24 @@ embutido — a CSP do projeto não aceita). O funcionário/responsável aperta
 - Revisão de segurança independente (etapa 6) continua em aberto.
 - Teste do trigger append-only na HostGator de verdade continua em aberto.
 - Próximo passo de sempre: versão do PHP/MySQL do cPanel, data da virada.
+
+### Ajuste pedido na mesma sessão: tirar a trave de "sem lote não ajusta"
+Pedido do dono depois de ver a trave: "não precisa colocar essa trave do
+limite". Não virou um bypass sem checagem — isso teria violado o
+Requisito 12 (recusar data vencida, confirmar data longe demais) só porque
+é o admin digitando. Em vez disso:
+- **Novo endpoint `api/admin/estoque_inicial.php`**: plumbing fino sobre
+  `ServicoEstoque::registrarEntrada(tipo: ESTOQUE_INICIAL)`, que já existia
+  e já era usada pelo `tools/semear_dev.php`, mas nunca tinha endpoint.
+  Mesmo fluxo de confirmação de data que o celular usa: `PrecisaConfirmar`
+  vira HTTP 409 com `confirmar:true`, o front reenvia com a MESMA chave de
+  idempotência e `confirmado:true`.
+- **No painel**, quando "Ajustar" acha um produto sem nenhum lote, agora
+  abre "Lançar estoque inicial" em vez de travar: pede validade (se o
+  produto controla validade) e quantidade. Se a data for longe demais,
+  usa `window.confirm()` nativo do navegador para a segunda confirmação —
+  não criei uma segunda gaveta custom só para esse caso raro.
+- Testado via curl: data vencida recusa, data longe demais pede
+  confirmação (409), confirmando com a mesma chave grava, produto sem
+  controle de validade aceita sem data. As 65 suítes PHPUnit continuam
+  passando (nenhuma mudança na camada de serviço).

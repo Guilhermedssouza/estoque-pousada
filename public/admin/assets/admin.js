@@ -598,7 +598,7 @@
     api('../api/admin/lotes.php?produto_id=' + p.id).then(function (d) {
       var lotes = (d.lotes || []).concat(d.lotes_vencidos || []);
       if (lotes.length === 0) {
-        erro('"' + p.nome + '" ainda não tem nenhum lote lançado. Registre a primeira entrada pelo celular (ou pela contagem da virada) antes de ajustar.');
+        abrirEstoqueInicial(p);
         return;
       }
 
@@ -637,6 +637,60 @@
         'Confirmar ajuste'
       );
     });
+  }
+
+  /**
+   * Produto sem nenhum lote ainda: não dá para "ajustar" um lote que não
+   * existe. Isto lança o primeiro, como Estoque inicial — mesma validação
+   * de data que a tela do funcionário usa (recusa vencida, confirma se
+   * longe demais), nunca um atalho sem checagem só por ser o painel.
+   */
+  function abrirEstoqueInicial(p) {
+    var chave = uuid();
+
+    function enviar(dados, confirmado) {
+      return api('../api/admin/estoque_inicial.php', {
+        method: 'POST',
+        corpo: {
+          produto_id: p.id,
+          quantidade: dados.quantidade,
+          validade: p.controla_validade ? dados.validade : '',
+          observacao: dados.observacao,
+          chave: chave,
+          confirmado: confirmado === true
+        }
+      });
+    }
+
+    var campos = [];
+    if (p.controla_validade) {
+      campos.push({ nome: 'validade', rotulo: 'Validade do lote', tipo: 'date', obrigatorio: true });
+    }
+    campos.push(
+      { nome: 'quantidade', rotulo: 'Quantidade (' + p.unidade_sigla + ')', obrigatorio: true, inputmode: 'decimal',
+        ajuda: '"' + p.nome + '" ainda não tem nenhum lote. Isto lança o primeiro, como Estoque inicial.' },
+      { nome: 'observacao', rotulo: 'Observação (opcional)' }
+    );
+
+    abrirGaveta(
+      'Lançar estoque inicial — ' + p.nome,
+      campos,
+      function (dados) {
+        return enviar(dados, false).catch(function (e) {
+          if (e.confirmar) {
+            var confirma = window.confirm(
+              e.erro + '\n\nData digitada: ' + (e.validade_br || dataBr(dados.validade)) + '\n\nEstá certa?'
+            );
+            if (confirma) { return enviar(dados, true); }
+          }
+          throw e;
+        }).then(function (r) {
+          ok('Estoque inicial lançado: ' + r.movimentacao.quantidade + ' de ' + p.nome + '.');
+          return carregarProdutos();
+        });
+      },
+      'Lançar estoque inicial'
+    );
   }
 
   function abrirProduto(p) {
