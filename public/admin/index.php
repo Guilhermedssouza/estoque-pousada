@@ -12,7 +12,7 @@ require __DIR__ . '/../_carregar.php';
 <meta name="theme-color" content="#0f6b55">
 <title>Painel — Estoque da Pousada</title>
 <link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/admin.css?v=2">
+<link rel="stylesheet" href="assets/admin.css?v=3">
 </head>
 <body>
 
@@ -95,6 +95,7 @@ require __DIR__ . '/../_carregar.php';
     <section class="pagina" id="pg-produtos" hidden>
       <div class="acoes-topo">
         <input type="search" id="busca-produto" class="campo" placeholder="Buscar produto">
+        <button type="button" class="botao-simples" id="btn-imprimir-estoque">Imprimir estoque</button>
         <button type="button" class="botao-principal" id="btn-novo-produto">Novo produto</button>
       </div>
       <div class="cartao sem-padding"><div id="tabela-produtos"></div></div>
@@ -160,6 +161,6 @@ require __DIR__ . '/../_carregar.php';
 <div class="aviso-ok-flutuante" id="ok" role="status" hidden></div>
 <div class="carregando" id="carregando" hidden>Carregando...</div>
 
-<script src="assets/admin.js?v=2"></script>
+<script src="assets/admin.js?v=3"></script>
 </body>
 </html>

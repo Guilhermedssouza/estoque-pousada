@@ -189,3 +189,68 @@ Teste de carga com 195 produtos, 1080 lotes e 5400 movimentações (cerca de doi
 ## 19/11/2026 - Filtro de categoria no painel admin
 - Pedido do dono: filtro NO CABEÇALHO da coluna Categoria (tela Produtos do painel), não abas. Clicar em "Categoria ▾" abre Todas / DISPENSA / GELADEIRA / FREEZER / LIMPEZA; o botão fica verde com filtro ativo; com filtro sem resultado o cabeçalho continua para poder limpar.
 - As abas feitas antes (celular e painel) foram desfeitas a pedido: nada mais mudou. Cache do painel subiu para ?v=2.
+
+## 30/11/2026 - Ajustar estoque pelo painel + conferência para imprimir/PDF
+
+### Pedido do dono
+"Editar a quantidade direto" no painel, e imprimir/baixar em PDF o estoque com uma parte para o funcionário anotar a contagem física.
+
+### Recusado como pedido, feito do jeito que não quebra o log
+Não existe campo que sobrescreve saldo. Isso violaria o append-only que o
+próprio projeto exige (saldo é soma de movimentação, nunca coluna gravável).
+Em vez disso:
+- **Novo endpoint `api/admin/ajustar.php`**, só plumbing fino sobre
+  `ServicoEstoque::registrarAjuste()` (já existia, já testado em
+  `EstoquePepsTest`, nunca tinha endpoint nem tela). Exige motivo obrigatório,
+  bloqueia saldo negativo, grava em `log_admin`.
+- **Novo endpoint `api/admin/lotes.php`**: só admin, devolve os lotes do
+  produto (saldo e validade) sem o filtro que a tela do funcionário usa —
+  é o que alimenta a gaveta de ajuste.
+- **Botão "Ajustar" na tela Produtos** (ao lado de "Editar"): escolhe o
+  lote, digita a quantidade do ajuste (positivo ou negativo) e o motivo.
+  Vira uma movimentação AJUSTE, nunca um UPDATE.
+- **Produto sem nenhum lote ainda**: o botão avisa e não deixa ajustar.
+  Criar o primeiro lote é "Entrada" pelo celular ou "Estoque inicial" da
+  virada — não reconstruí essa lógica (confirmação de validade distante,
+  etc.) dentro do ajuste só para preencher esse caso, que é raro e já
+  tem caminho certo.
+
+### PDF sem biblioteca no servidor
+PDF gerado em PHP (dompdf etc.) pede extensão que hospedagem compartilhada
+nem sempre libera, e não dá para testar na VM de desenvolvimento se vai
+funcionar na HostGator. Em vez disso: **`admin/relatorio_estoque.php`**,
+página HTML só leitura (exige sessão de admin, sem exceção), com
+`assets/relatorio.css` e `assets/relatorio.js` próprios (nada de estilo/script
+embutido — a CSP do projeto não aceita). O funcionário/responsável aperta
+"Imprimir / salvar em PDF" e usa o "Salvar como PDF" do próprio navegador.
+
+- Agrupado por categoria, na mesma ordem do painel.
+- Colunas: Código, Produto (com aviso se tem vencido), Unidade, **Saldo no
+  sistema**, e duas colunas em branco — **Contagem física** e
+  **Observação** — para o funcionário preencher à mão.
+- Campo "Responsável pela contagem" e "Data" no topo, e uma seção de
+  "Observações gerais" no fim (linhas em branco).
+- Filtro por categoria e por busca, herdado do que já estava filtrado na
+  tela Produtos (o botão "Imprimir estoque" monta a URL com o que está na
+  tela).
+- `@media print` evita quebrar linha de tabela entre páginas e some com o
+  botão. Testado renderizando com `php -S` local — HTTP 200, filtro bate,
+  e sem sessão devolve 401 em JSON (não vaza produto nenhum na tela).
+
+### Testado nesta sessão
+- MariaDB instalado do zero no container (não veio pronto; `apt-get install
+  mariadb-server` + `mysqld_safe` manual, porque não tem systemd aqui).
+  Composer não tem acesso à Packagist no proxy da nuvem (403); o PHPUnit
+  9.6.17 que já vinha pelo `apt` serviu — mesma faixa `^9.6` do `composer.json`.
+- As 65 suítes PHPUnit existentes continuam passando (nenhuma mudança na
+  camada de serviço, só endpoint novo + tela).
+- Testado via `curl` contra `php -S` local com banco semeado por
+  `tools/semear_dev.php`: ajuste sem motivo falha, ajuste válido grava e
+  muda o saldo, ajuste que zeraria abaixo de zero falha, e o log_admin
+  grava a linha certa (acentuação/travessão conferidos em hexadecimal,
+  não só visualmente).
+
+### Pendências (sem mudança nesta sessão)
+- Revisão de segurança independente (etapa 6) continua em aberto.
+- Teste do trigger append-only na HostGator de verdade continua em aberto.
+- Próximo passo de sempre: versão do PHP/MySQL do cPanel, data da virada.

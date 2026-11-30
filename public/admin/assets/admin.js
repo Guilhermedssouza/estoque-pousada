@@ -578,11 +578,65 @@
         b.type = 'button';
         b.addEventListener('click', function () { abrirProduto(p); });
         ca.appendChild(b);
+        var ba = el('button', 'botao-simples', 'Ajustar');
+        ba.type = 'button';
+        ba.addEventListener('click', function () { abrirAjuste(p); });
+        ca.appendChild(ba);
         tr.appendChild(ca);
         return tr;
       },
       'Nenhum produto. Clique em "Novo produto" para começar.'
     ));
+  }
+
+  /**
+   * Corrigir saldo de um lote. Não existe campo de quantidade editável: isto
+   * sempre grava uma movimentação de AJUSTE (positiva acrescenta, negativa
+   * retira), com motivo obrigatório, do mesmo jeito que entrada e saída.
+   */
+  function abrirAjuste(p) {
+    api('../api/admin/lotes.php?produto_id=' + p.id).then(function (d) {
+      var lotes = (d.lotes || []).concat(d.lotes_vencidos || []);
+      if (lotes.length === 0) {
+        erro('"' + p.nome + '" ainda não tem nenhum lote lançado. Registre a primeira entrada pelo celular (ou pela contagem da virada) antes de ajustar.');
+        return;
+      }
+
+      var opcoes = lotes.map(function (l) {
+        var rotulo = (l.validade ? 'Vence ' + dataBr(l.validade) : 'Sem validade')
+          + ' — saldo atual ' + l.saldo + ' ' + p.unidade_sigla;
+        return { valor: l.lote_id, rotulo: rotulo };
+      });
+
+      abrirGaveta(
+        'Ajustar estoque — ' + p.nome,
+        [
+          { nome: 'lote_id', rotulo: 'Lote', tipo: 'select', opcoes: opcoes },
+          { nome: 'quantidade', rotulo: 'Ajuste (' + p.unidade_sigla + ')', obrigatorio: true, inputmode: 'decimal',
+            placeholder: p.unidade_sigla === 'UN' ? 'Ex.: 3 ou -3' : 'Ex.: 2,5 ou -2,5',
+            ajuda: 'Positivo acrescenta, negativo retira do lote escolhido acima. Vira uma movimentação de Ajuste no histórico — o saldo nunca é sobrescrito direto.' },
+          { nome: 'observacao', rotulo: 'Motivo do ajuste', obrigatorio: true,
+            placeholder: 'Ex.: contagem física da conferência de hoje',
+            ajuda: 'Obrigatório. Fica gravado no histórico junto com o seu usuário.' }
+        ],
+        function (dados) {
+          return api('../api/admin/ajustar.php', {
+            method: 'POST',
+            corpo: {
+              produto_id: p.id,
+              lote_id: parseInt(dados.lote_id, 10),
+              quantidade: dados.quantidade,
+              observacao: dados.observacao,
+              chave: uuid()
+            }
+          }).then(function (r) {
+            ok('Ajuste registrado: ' + r.movimentacao.quantidade + ' em ' + p.nome + '.');
+            return carregarProdutos();
+          });
+        },
+        'Confirmar ajuste'
+      );
+    });
   }
 
   function abrirProduto(p) {
@@ -894,6 +948,14 @@
     });
 
     $('btn-novo-produto').addEventListener('click', function () { abrirProduto(null); });
+    $('btn-imprimir-estoque').addEventListener('click', function () {
+      var p = new URLSearchParams();
+      if (S.categoriaFiltro) { p.set('categoria_id', S.categoriaFiltro); }
+      var termo = ($('busca-produto').value || '').trim();
+      if (termo) { p.set('busca', termo); }
+      var qs = p.toString();
+      window.open('relatorio_estoque.php' + (qs ? '?' + qs : ''), '_blank');
+    });
     $('btn-novo-funcionario').addEventListener('click', function () { abrirFuncionario(null); });
     $('busca-produto').addEventListener('input', desenharProdutos);
     $('btn-fechar-gaveta').addEventListener('click', fecharGaveta);
